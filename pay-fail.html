@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko" data-mode="day">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>결제 실패 · OPAL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:30px 22px;max-width:480px;margin:0 auto;text-align:center">
+  <h1 class="h2">결제가 완료되지 않았어요</h1>
+  <p class="lead" id="msg" style="margin-top:10px"></p>
+  <p class="small mute" id="code" style="margin-top:6px"></p>
+  <a class="btn" id="back" href="/#/shop" style="margin-top:26px">다시 시도하기</a>
+</div>
+<script>
+  try { const m = localStorage.getItem('op_mode'); if (m) document.documentElement.dataset.mode = JSON.parse(m); } catch {}
+  const q = new URLSearchParams(location.search);
+  const code = q.get('code');
+  document.getElementById('msg').textContent = code === 'PAY_PROCESS_CANCELED' ? '결제를 취소했어요. 금액은 청구되지 않았어요.' : (q.get('message') || '잠시 후 다시 시도해 주세요.');
+  document.getElementById('code').textContent = code ? '오류 코드: ' + code : '';
+  const back = sessionStorage.getItem('op_return'); if (back) document.getElementById('back').href = back;
+</script>
+</body>
+</html>

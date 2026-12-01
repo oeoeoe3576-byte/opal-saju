@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko" data-mode="day">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>결제 확인 중 · OPAL</title>
+<link rel="stylesheet" href="style.css">
+<style>.wrapc{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:30px 22px;max-width:480px;margin:0 auto;text-align:center}.spin{width:56px;height:56px;margin:0 auto 22px;border-radius:50%;background:conic-gradient(#2bd9a0,#5b7cff,#b26bff,#ff5470,#ffc24b,#2bd9a0);-webkit-mask:radial-gradient(circle,transparent 55%,#000 56%);mask:radial-gradient(circle,transparent 55%,#000 56%);animation:spin 1s linear infinite}</style>
+</head>
+<body>
+<div class="wrapc" id="box"><div class="spin"></div><h1 class="h2">결제를 확인하고 있어요</h1><p class="lead" style="margin-top:8px">창을 닫지 말고 잠시만 기다려 주세요.</p></div>
+<script>
+(async function () {
+  try { const m = localStorage.getItem('op_mode'); if (m) document.documentElement.dataset.mode = JSON.parse(m); } catch {}
+  const q = new URLSearchParams(location.search);
+  const paymentKey = q.get('paymentKey'), orderId = q.get('orderId'), amount = Number(q.get('amount'));
+  const box = document.getElementById('box');
+  const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('op_' + k)) ?? d; } catch { return d; } }, set(k, v) { localStorage.setItem('op_' + k, JSON.stringify(v)); } };
+  const back = sessionStorage.getItem('op_return') || '/#/shop';
+  const won = n => Number(n).toLocaleString('ko-KR') + '원';
+  const done = (o, again) => {
+    box.innerHTML = `<div class="seal" style="width:72px;height:72px;border-radius:50%;margin:0 auto 20px;font-size:30px">✓</div>
+      <h1 class="h2">${again ? '이미 처리된 결제예요' : '결제가 완료됐어요'}</h1>
+      <p class="lead" style="margin-top:8px">${o.orderName || ''} · ${won(o.amount)}${o.mode === 'test' ? '<br><span class="tag s" style="margin-top:8px">테스트 결제 · 실제 청구 없음</span>' : ''}</p>
+      <div style="display:grid;gap:8px;margin-top:26px"><a class="btn seal-b" href="${back}">계속하기</a>${o.receiptUrl ? `<a class="btn line" href="${o.receiptUrl}" target="_blank" rel="noopener">영수증 보기</a>` : ''}</div>`;
+    sessionStorage.removeItem('op_return');
+  };
+  const fail = (msg, code) => {
+    box.innerHTML = `<h1 class="h2">결제를 마치지 못했어요</h1><p class="lead" style="margin-top:8px">${msg || '잠시 후 다시 시도해 주세요.'}</p>${code ? `<p class="small mute" style="margin-top:6px">${code}</p>` : ''}
+      <p class="small mute" style="margin-top:14px">카드에서 금액이 빠져나갔는데 이 화면이 보이면, 주문번호 ${orderId || '-'} 와 함께 고객센터로 문의해 주세요.</p>
+      <a class="btn" href="${back}" style="margin-top:24px">돌아가기</a>`;
+  };
+  if (!paymentKey || !orderId) return fail('결제 정보가 없어요.');
+  const orders = LS.get('orders', []);
+  const prev = orders.find(o => o.orderId === orderId);
+  if (prev) return done(prev, true); // 새로고침 등으로 중복 지급 방지
+  try {
+    const r = await fetch('/api/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paymentKey, orderId, amount }) });
+    const o = await r.json();
+    if (!r.ok || !o.ok) return fail(o.message, o.code);
+    // 지급: 젬 또는 이용권
+    if (o.product.gems) {
+      LS.set('ink', LS.get('ink', 0) + o.product.gems);
+      const l = LS.get('ledger', []); l.unshift({ at: Date.now(), n: o.product.gems, why: `충전 ${won(o.amount)}` }); LS.set('ledger', l.slice(0, 50));
+    }
+    if (o.product.passDays) LS.set('sub', Math.max(Date.now(), LS.get('sub', 0)) + o.product.passDays * 864e5);
+    const rec = { orderId: o.orderId, orderName: o.orderName, amount: o.amount, method: o.method, approvedAt: o.approvedAt, receiptUrl: o.receiptUrl, paymentKey, mode: o.mode, productId: o.productId };
+    LS.set('orders', [rec, ...orders].slice(0, 100));
+    done(rec);
+  } catch (e) { fail('네트워크 오류가 생겼어요.'); }
+})();
+</script>
+</body>
+</html>
