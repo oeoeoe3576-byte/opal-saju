@@ -184,7 +184,7 @@
       <div class="cover" style="grid-template-columns:1fr"><div><p class="eyebrow">CHECKOUT</p><h1 class="who" style="margin-top:6px">${name}</h1><p class="lead small" style="margin-top:4px">${what}</p></div></div>
       <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span class="lead">결제 금액</span><b class="price" style="font-size:24px">${won(amount)}</b></div>
       <div id="mode"></div>
-      <div style="background:#fff;border-radius:20px;margin-top:12px;overflow:hidden"><div id="pm"></div><div id="agree"></div></div>
+      <div id="wbox" style="background:#fff;border-radius:20px;margin-top:12px;overflow:hidden"><div id="pm"></div><div id="agree"></div></div>
       <label class="card" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="ack" style="margin-top:4px;accent-color:#b26bff"><span class="small" style="line-height:1.7">젬과 이용권은 결제 후 7일 이내, 사용 전이면 전액 환불돼요. 다만 풀이는 여는 즉시 제공이 끝나는 디지털 콘텐츠라 <b>열람한 풀이는 청약철회가 제한</b>된다는 점을 확인했어요. <a href="#/refund" style="color:var(--water)">환불 규정</a></span></label>
       <button class="btn seal-b" id="pay" style="margin-top:14px" disabled>결제 수단 불러오는 중…</button>
       <p class="small mute" style="margin-top:12px;text-align:center">결제는 토스페이먼츠가 안전하게 처리해요. 카드 정보는 OPAL에 저장되지 않아요.</p>
@@ -194,17 +194,29 @@
     try {
       const [cfg] = await Promise.all([fetch('/api/config').then(r => { if (!r.ok) throw new Error('config'); return r.json(); }), loadScript('https://js.tosspayments.com/v2/standard')]);
       if (cfg.mode === 'test') $app.querySelector('#mode').innerHTML = '<div class="notice" style="border:1px solid var(--earth);color:var(--earth)">지금은 <b>테스트 결제 모드</b>예요. 실제로 청구되지 않으니 아무 카드 정보로 끝까지 진행해 봐도 돼요. 토스페이먼츠 계약 후 라이브 키를 넣으면 실제 결제로 바뀌어요.</div>';
-      const widgets = TossPayments(cfg.clientKey).widgets({ customerKey: TossPayments.ANONYMOUS });
-      await widgets.setAmount({ currency: 'KRW', value: amount });
-      await Promise.all([widgets.renderPaymentMethods({ selector: '#pm', variantKey: 'DEFAULT' }), widgets.renderAgreement({ selector: '#agree', variantKey: 'AGREEMENT' })]);
+      const orderIdNew = () => { const rnd = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); return `opal-${id}-${Date.now().toString(36)}${rnd}`; };
+      const base = { orderName: `OPAL ${name}`, successUrl: location.origin + '/pay-success.html', failUrl: location.origin + '/pay-fail.html' };
+      const needAck = () => { if (ack.checked) return true; toast('환불 규정 확인에 체크해 주세요'); ack.closest('label').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; };
+      if (/_gck_/.test(cfg.clientKey)) {
+        // 결제위젯(주문서형) 키
+        const widgets = TossPayments(cfg.clientKey).widgets({ customerKey: TossPayments.ANONYMOUS });
+        await widgets.setAmount({ currency: 'KRW', value: amount });
+        await Promise.all([widgets.renderPaymentMethods({ selector: '#pm', variantKey: 'DEFAULT' }), widgets.renderAgreement({ selector: '#agree', variantKey: 'AGREEMENT' })]);
+        btn.onclick = async () => { if (!needAck()) return; try { await widgets.requestPayment({ orderId: orderIdNew(), ...base }); } catch (e) { if (e && e.code !== 'USER_CANCEL') toast(e.message || '결제를 시작하지 못했어요'); } };
+      } else {
+        // API 개별 연동 키(결제창): 결제수단은 OPAL 화면에서 고르고 토스 결제창으로 이동
+        const wb = $app.querySelector('#wbox'); wb.style.background = 'transparent';
+        wb.innerHTML = '<p class="small mute" style="margin:6px 2px 10px;font-weight:700">결제 수단</p><div class="opts">' + [['CARD', '카드 · 간편결제', '신용·체크카드, 토스페이, 카카오페이, 네이버페이 등'], ['TRANSFER', '계좌이체', '내 은행 계좌에서 바로 결제']].map(([k, t, d], i) => `<button class="opt ${i ? '' : 'on'}" data-m="${k}"><span><b>${t}</b><br><small class="mute" style="font-weight:500">${d}</small></span></button>`).join('') + '</div>';
+        let method = 'CARD';
+        wb.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { method = b.dataset.m; wb.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); });
+        const payment = TossPayments(cfg.clientKey).payment({ customerKey: TossPayments.ANONYMOUS });
+        btn.onclick = async () => {
+          if (!needAck()) return;
+          const extra = method === 'CARD' ? { card: { useEscrow: false, flowMode: 'DEFAULT', useCardPoint: false, useAppCardOnly: false } } : { transfer: { cashReceipt: { type: '소득공제' }, useEscrow: false } };
+          try { await payment.requestPayment({ method, amount: { currency: 'KRW', value: amount }, orderId: orderIdNew(), ...base, ...extra }); } catch (e) { if (e && e.code !== 'USER_CANCEL') toast(e.message || '결제를 시작하지 못했어요'); }
+        };
+      }
       btn.disabled = false; btn.textContent = `${won(amount)} 결제하기`;
-      btn.onclick = async () => {
-        if (!ack.checked) { toast('환불 규정 확인에 체크해 주세요'); ack.closest('label').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-        const rnd = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
-        try {
-          await widgets.requestPayment({ orderId: `opal-${id}-${Date.now().toString(36)}${rnd}`, orderName: `OPAL ${name}`, successUrl: location.origin + '/pay-success.html', failUrl: location.origin + '/pay-fail.html' });
-        } catch (e) { if (e && e.code !== 'USER_CANCEL') toast(e.message || '결제를 시작하지 못했어요'); }
-      };
     } catch (e) {
       btn.textContent = '결제를 불러오지 못했어요';
       $app.querySelector('#mode').innerHTML = '<div class="notice">결제 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.</div>';
