@@ -63,9 +63,16 @@
     let y = input.y, m = input.m, d = input.d;
     const hh = input.timeUnknown ? 12 : input.hh, mi = input.timeUnknown ? 0 : input.mi;
     if (input.cal !== 'solar') {
-      const lu = L.Lunar.fromYmdHms(y, input.cal === 'leap' ? -m : m, d, hh, mi, 0);
-      const s = lu.getSolar();
-      y = s.getYear(); m = s.getMonth(); d = s.getDay();
+      // 음력 → 양력: 한국 음력(한국천문연구원 기준)을 우선 사용. 중국 음력과 하루 차이 나는 달이 있음
+      const KLC = global.KoreanLunarCalendar;
+      if (KLC) {
+        const kc = new KLC();
+        if (!kc.setLunarDate(y, m, d, input.cal === 'leap')) throw new Error('없는 음력 날짜');
+        const s = kc.getSolarCalendar(); y = s.year; m = s.month; d = s.day;
+      } else {
+        const s = L.Lunar.fromYmdHms(y, input.cal === 'leap' ? -m : m, d, hh, mi, 0).getSolar();
+        y = s.getYear(); m = s.getMonth(); d = s.getDay();
+      }
     }
     // ── 시간 보정 ──
     // 1) 그 시절 한국 시계의 UTC 오프셋: 1954.3.21~1961.8.9 는 UTC+8:30, 그 외 UTC+9, 서머타임 기간은 +1시간
