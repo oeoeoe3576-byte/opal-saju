@@ -31,6 +31,16 @@
   function ko(gz) { return GAN_KO[ganIdx(gz[0])] + ZHI_KO[zhiIdx(gz[1])]; }
   function yearGZ(y) { return GAN[((y - 4) % 10 + 10) % 10] + ZHI[((y - 4) % 12 + 12) % 12]; }
 
+
+  // 한국 시계 UTC 오프셋(분). 표준시 변경(1954~1961 UTC+8:30)과 서머타임(일광절약시간) 반영
+  const KR_DST = [[1948,6,1,1948,9,13],[1949,4,3,1949,9,11],[1950,4,1,1950,9,10],[1951,5,6,1951,9,9],[1955,5,5,1955,9,9],[1956,5,20,1956,9,30],[1957,5,5,1957,9,22],[1958,5,4,1958,9,21],[1959,5,3,1959,9,20],[1960,5,1,1960,9,18],[1987,5,10,1987,10,11],[1988,5,8,1988,10,9]];
+  function koreaClockOffsetMin(y, m, d, hh) {
+    const t = Date.UTC(y, m - 1, d, hh || 0);
+    let off = (t >= Date.UTC(1954, 2, 21) && t < Date.UTC(1961, 7, 10)) ? 510 : 540;
+    if (KR_DST.some(([a, b, c, e, f, g]) => t >= Date.UTC(a, b - 1, c) && t < Date.UTC(e, f - 1, g))) off += 60;
+    return off;
+  }
+
   /* 입력 → 사주 원국 */
   function compute(input) {
     // input: {name, y,m,d, cal:'solar'|'lunar'|'leap', hh, mi, timeUnknown, gender:'M'|'F'}
@@ -41,11 +51,17 @@
       const s = lu.getSolar();
       y = s.getYear(); m = s.getMonth(); d = s.getDay();
     }
-    // 한국 표준시 보정(동경 135도 기준 → 서울 약 127도): -30분
-    const dt = new Date(y, m - 1, d, hh, mi - (input.timeUnknown ? 0 : 30));
-    const solar = L.Solar.fromYmdHms(dt.getFullYear(), dt.getMonth() + 1, dt.getDate(), dt.getHours(), dt.getMinutes(), 0);
-    const ec = solar.getLunar().getEightChar();
-    const pillars = [ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()];
+    // ── 시간 보정 ──
+    // 1) 그 시절 한국 시계의 UTC 오프셋: 1954.3.21~1961.8.9 는 UTC+8:30, 그 외 UTC+9, 서머타임 기간은 +1시간
+    // 2) 연주·월주(절기 기준)는 절기 시각표가 베이징 시간(UTC+8) 기준이라 UTC+8 로 환산해 판정
+    // 3) 일주·시주는 서울 평균태양시(동경 126.98° ≈ UTC+8:28)로 판정
+    const clockOff = koreaClockOffsetMin(y, m, d, hh);
+    const utcMs = Date.UTC(y, m - 1, d, hh, mi) - clockOff * 60000;
+    const asClock = off => { const t = new Date(utcMs + off * 60000); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes()]; };
+    const bj = asClock(480), lmt = input.timeUnknown ? [y, m, d, 12, 0] : asClock(508);
+    const ec = L.Solar.fromYmdHms(bj[0], bj[1], bj[2], bj[3], bj[4], 0).getLunar().getEightChar();
+    const ecDH = L.Solar.fromYmdHms(lmt[0], lmt[1], lmt[2], lmt[3], lmt[4], 0).getLunar().getEightChar();
+    const pillars = [ec.getYear(), ec.getMonth(), ecDH.getDay(), ecDH.getTime()];
     const dm = ganIdx(pillars[2][0]);
     const birthYear = y;
 

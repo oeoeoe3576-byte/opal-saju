@@ -2,19 +2,19 @@
 (function () {
   const S = window.Saju, $app = document.getElementById('app');
   const NOW = new Date(), CY = NOW.getFullYear();
-  const INK_WON = 1900;
-  const PACKS = [{ id: 'g1', n: 1, won: 1900 }, { id: 'g3', n: 3, won: 4900 }, { id: 'g7', n: 7, won: 9900, tag: '가장 많이 골라요' }, { id: 'g16', n: 16, won: 18900, tag: '1개 더' }];
-  const PASS = { id: 'pass30', name: '길일 캘린더 30일 이용권', won: 2900, days: 30 };
+  const INK_WON = 2990;
+  const PACKS = [{ id: 'g1', n: 1, won: 2990 }, { id: 'g3', n: 3, won: 7990 }, { id: 'g5', n: 5, won: 12990, tag: '가장 많이 골라요' }, { id: 'g10', n: 10, won: 24990, tag: '최대 할인' }];
+  const PASS = { id: 'pass30', name: '길일 캘린더 30일 이용권', won: 2990, days: 30 };
   const PAY_LIVE = /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname);
   const PRODUCT = {
-    report: { name: '풀 리포트', ink: 4, desc: '아홉 장 정밀 풀이 + 추가 질문 2회' },
-    newyear: { name: `${CY + 1} 신년 리포트`, ink: 2, desc: '열두 달 흐름과 분야별 좋은 달' },
-    pair: { name: '정밀 궁합', ink: 2, desc: '끌림과 부딪힘, 함께하기 좋은 달' },
-    group: { name: '모임 케미', ink: 3, desc: '세 명 이상의 역할과 궁합 지도' },
+    report: { name: '풀 리포트', ink: 1, desc: '9챕터 정밀 풀이 + 추가 질문 2회' },
+    newyear: { name: `${CY + 1} 신년 리포트`, ink: 1, desc: '열두 달 흐름과 분야별 좋은 달' },
+    pair: { name: '정밀 궁합', ink: 1, desc: '끌림과 부딪힘, 함께하기 좋은 달' },
+    group: { name: '모임 케미', ink: 2, desc: '세 명 이상의 역할과 궁합 지도' },
     taekil: { name: '택일', ink: 1, desc: '목적별 좋은 날 다섯, 피할 날 셋' },
-    ask: { name: 'Q&A 1회', ink: 1, desc: '오늘의 무료 질문을 다 썼을 때' }
+    ask: { name: '추가 질문 1회', ink: 1, desc: '오늘의 무료 질문을 다 썼을 때' }
   };
-  const SUB_WON = 2900; // 30일 이용권(자동결제 아님)
+  const SUB_WON = 2990; // 30일 이용권(자동결제 아님)
   const EC = ['var(--wood)', 'var(--fire)', 'var(--earth)', 'var(--metal)', 'var(--water)'];
   const ECHEX = ['#2bd9a0', '#ff5470', '#ffc24b', '#c9d2e3', '#5b7cff'];
   const NUMHZ = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'];
@@ -232,13 +232,14 @@
       <div class="plate"><img src="opal-hero.webp" alt="빛을 머금은 오팔 보석"></div>
       <div class="hero-title"><p class="eyebrow">OPAL · 오행 × 팔자</p><h1 class="display" style="margin-top:8px">내 사주를<br><span class="holo">다섯 가지 빛</span>으로.</h1>
         <p class="lead" style="margin-top:14px">생년월일 하나로 나를 이루는 다섯 기운을 읽고, 나의 성향과 사람 사이 케미, 움직일 타이밍까지 한눈에 보여 드려요.</p>
+        <p style="margin-top:12px"><span class="tag f" style="font-size:13.5px">모든 리포트 2,990원</span> <span class="tag">첫 리포트는 무료</span></p>
         <div style="display:grid;gap:8px;margin-top:22px">${s ? `<a class="btn seal-b" href="#/me">${N(s)}의 오팔 열기</a>` : `<a class="btn seal-b" href="#/begin">무료로 내 오팔 만들기</a>`}<a class="btn line" href="#/today">오늘의 운 보기</a></div></div>
       ${todayHTML}
       <div class="pillars4"><a href="#/me"><b>◆</b><span>MY 오팔</span><small>사주 리포트</small></a><a href="#/people"><b>∞</b><span>케미</span><small>궁합·모임</small></a><a href="#/timing"><b>◷</b><span>타이밍</span><small>길일·택일</small></a><a href="#/diary"><b>✎</b><span>오팔로그</span><small>기분 기록</small></a></div>
       <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">오팔에서 볼 수 있는 것</h2></div>
         ${[['◆', '무료 리포트', '여덟 글자, 타고난 성향, 인생 그래프, 지나온 해', '무료', '#/me'], ['✦', '풀 리포트', '돈·일·사랑·건강·대운·행운 루틴·Q&A 9챕터', PRODUCT.report.ink, '#/me'], ['★', `${CY + 1} 신년 리포트`, '열두 달 흐름과 분야별 베스트 달', PRODUCT.newyear.ink, '#/newyear'], ['∞', '케미 맵', '내 사람들과의 궁합을 한 장에', '무료', '#/people'], ['♥', '정밀 궁합 · 모임 케미', '둘의 끌림과 충돌, 셋 이상의 역할', `${PRODUCT.pair.ink}·${PRODUCT.group.ink}`, '#/people'], ['◷', '길일 캘린더 · 택일', '나에게 맞는 날, 목적별 베스트 데이', '무료·' + PRODUCT.taekil.ink, '#/timing'], ['✎', '오팔로그', '기분을 기록하면 나에게 맞는 날의 패턴이 보여요', '무료', '#/diary'], ['?', 'Q&A', '하루 한 번 무료 질문', '무료·1', '#/ask']]
           .map(([z, a, b, c, h]) => `<a class="prod" href="${h}"><span class="hz">${z}</span><div><b>${a}</b><small>${b}</small></div>${typeof c === 'number' || /\d/.test(c) && c !== '무료' ? `<span class="mk">${c}</span>` : `<span class="tag">${c}</span>`}</a>`).join('')}
-        <p class="small mute" style="margin-top:10px">젬 1개 = ${won(INK_WON)} · 묶음으로 충전하면 더 저렴해요</p></section>
+        <p class="small mute" style="margin-top:10px">모든 리포트 ${won(INK_WON)} (젬 1개) · 묶음으로 충전하면 더 저렴해요</p></section>
       <section class="sec"><div class="sec-head"><span class="no">02</span><h2 class="h2">오팔의 약속</h2></div>
         <div class="card flat"><dl class="kv"><dt>정확한 계산</dt><dd>절기 기준 만세력, 서울 경도 보정(-30분), 음력·윤달 변환</dd><dt>같은 답</dt><dd>같은 사주는 언제 열어도 같은 풀이</dd><dt>정직한 화면</dt><dd>가짜 후기, 끝나지 않는 할인 타이머를 쓰지 않아요</dd><dt>개인정보</dt><dd>사주 정보는 이 기기에만 저장되고, 결제 정보는 토스페이먼츠가 처리해요</dd></dl></div></section>
       <footer class="foot"><b>OPAL 오팔</b><br>상호 (입력) · 대표 (입력) · 사업자등록번호 (입력) · 통신판매업 (입력)<br>문의 (이메일 입력) · 명리학에 기반한 엔터테인먼트·참고용 콘텐츠예요. 중요한 결정은 스스로 내려 주세요.
