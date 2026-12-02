@@ -34,6 +34,12 @@
 
   // 한국 시계 UTC 오프셋(분). 표준시 변경(1954~1961 UTC+8:30)과 서머타임(일광절약시간) 반영
   const KR_DST = [[1948,6,1,1948,9,13],[1949,4,3,1949,9,11],[1950,4,1,1950,9,10],[1951,5,6,1951,9,9],[1955,5,5,1955,9,9],[1956,5,20,1956,9,30],[1957,5,5,1957,9,22],[1958,5,4,1958,9,21],[1959,5,3,1959,9,20],[1960,5,1,1960,9,18],[1987,5,10,1987,10,11],[1988,5,8,1988,10,9]];
+  // 균시차(분): 진태양시 = 평균태양시 + 균시차
+  function equationOfTime(y, m, d) {
+    const n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 864e5);
+    const B = 2 * Math.PI * (n - 81) / 364;
+    return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  }
   function koreaClockOffsetMin(y, m, d, hh) {
     const t = Date.UTC(y, m - 1, d, hh || 0);
     let off = (t >= Date.UTC(1954, 2, 21) && t < Date.UTC(1961, 7, 10)) ? 510 : 540;
@@ -64,13 +70,25 @@
     // ── 시간 보정 ──
     // 1) 그 시절 한국 시계의 UTC 오프셋: 1954.3.21~1961.8.9 는 UTC+8:30, 그 외 UTC+9, 서머타임 기간은 +1시간
     // 2) 연주·월주(절기)는 절기 시각표 기준인 베이징 시간(UTC+8)으로 환산해 판정
-    // 3) 일주·시주는 출생지 경도의 평균태양시(경도 1° = 4분)로 판정
+    // 3) 일주·시주는 출생지의 진태양시(경도 1° = 4분 + 균시차)로 판정
+    //    input.tmode === 'std' 이면 일반 만세력 관행(동경 127.5° 고정, 표준시 -30분)으로 판정
     const place = PLACES[input.place] || PLACES['서울'];
     const clockOff = koreaClockOffsetMin(y, m, d, hh);
     const utcMs = Date.UTC(y, m - 1, d, hh, mi) - clockOff * 60000;
     const asClock = off => { const t = new Date(utcMs + off * 60000); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes()]; };
-    const lmtOff = Math.round(place.lon * 4);
+    const eot = equationOfTime(y, m, d);
+    const trueOff = Math.round(place.lon * 4 + eot), stdOff = 510;
+    const lmtOff = input.tmode === 'std' ? stdOff : trueOff;
     const bj = asClock(480), lmt = input.timeUnknown ? [y, m, d, 12, 0] : asClock(lmtOff);
+    // 다른 기준으로 봤을 때 시주가 달라지는지(시 경계 근처인지)
+    let altHour = null;
+    if (!input.timeUnknown) {
+      const altOff = input.tmode === 'std' ? trueOff : stdOff, al = asClock(altOff);
+      const ecAlt = L.Solar.fromYmdHms(al[0], al[1], al[2], al[3], al[4], 0).getLunar().getEightChar();
+      const mine = L.Solar.fromYmdHms(lmt[0], lmt[1], lmt[2], lmt[3], lmt[4], 0).getLunar().getEightChar();
+      if (ecAlt.getTime() !== mine.getTime() || ecAlt.getDay() !== mine.getDay()) altHour = { mode: input.tmode === 'std' ? 'true' : 'std', time: ecAlt.getTime(), day: ecAlt.getDay(), clock: `${String(al[3]).padStart(2, '0')}:${String(al[4]).padStart(2, '0')}` };
+    }
+    const solarClock = `${String(lmt[3]).padStart(2, '0')}:${String(lmt[4]).padStart(2, '0')}`;
     const ec = L.Solar.fromYmdHms(bj[0], bj[1], bj[2], bj[3], bj[4], 0).getLunar().getEightChar();
     const ecDH = L.Solar.fromYmdHms(lmt[0], lmt[1], lmt[2], lmt[3], lmt[4], 0).getLunar().getEightChar();
     const pillars = [ec.getYear(), ec.getMonth(), ecDH.getDay(), ecDH.getTime()];
@@ -152,7 +170,7 @@
       return { gz: x.getGanZhi(), ko: ko(x.getGanZhi()), startAge, endAge: startAge + 9, startYear: birthYear + startAge - 1, endYear: birthYear + startAge + 8 };
     });
 
-    const base = { input, birthYear, pillars, cols, dm, dmEl, elCount, elPow, elPct, tenCount, tenPow, tenTop, groupCount, strong, strength, strengthLv, ratio, season, joho, yong, yongWhy, favorable, unfavorable, gyeok, gyeokTen, place: input.place && PLACES[input.place] ? input.place : '서울', correction, dws, daeun: dy, solarStr: `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}` };
+    const base = { input, birthYear, pillars, cols, dm, dmEl, elCount, elPow, elPct, tenCount, tenPow, tenTop, groupCount, strong, strength, strengthLv, ratio, season, joho, yong, yongWhy, favorable, unfavorable, gyeok, gyeokTen, place: input.place && PLACES[input.place] ? input.place : '서울', correction, tmode: input.tmode === 'std' ? 'std' : 'true', altHour, solarClock, eot: Math.round(eot), dws, daeun: dy, solarStr: `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}` };
     base.daeun.forEach(x => Object.assign(x, scoreGZ(base, x.gz)));
     base.sinsal = sinsal(base);
     return base;
