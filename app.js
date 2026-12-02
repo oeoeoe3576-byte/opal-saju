@@ -50,10 +50,16 @@
   }
   const inkBal = () => LS.get('ink', 0);
   function addInk(n, why) { LS.set('ink', inkBal() + n); const l = LS.get('ledger', []); l.unshift({ at: Date.now(), n, why }); LS.set('ledger', l.slice(0, 50)); }
-  const unl = k => !!LS.get('unl', {})[k];
+  // 관리자 모드: 저장된 토큰을 서버(/api/admin)에서 확인한 뒤에만 켜짐
+  let ADMIN = null;
+  const adminOn = () => !!ADMIN && !LS.get('adminCustomer', false);
+  async function verifyAdmin(tok) {
+    try { const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tok }) }); if (!r.ok) return null; return await r.json(); } catch { return null; }
+  }
+  const unl = k => adminOn() || !!LS.get('unl', {})[k];
   function setUnl(k) { const u = LS.get('unl', {}); u[k] = Date.now(); LS.set('unl', u); }
   const brush = () => LS.get('brush', 'straight');
-  const subOn = () => (LS.get('sub', 0) || 0) > Date.now();
+  const subOn = () => adminOn() || (LS.get('sub', 0) || 0) > Date.now();
 
   /* ── saju ── */
   const cache = {};
@@ -103,7 +109,7 @@
   function top(sub) {
     const night = document.documentElement.dataset.mode === 'night';
     return `<header class="top"><a href="#/" class="seal logo" aria-label="오팔 홈"></a>
-      <a class="brand" href="#/"><b>OPAL</b><small>${sub || '나를 이루는 다섯 가지 빛'}</small></a>
+      <a class="brand" href="#/"><b>OPAL</b><small>${sub || '나를 이루는 다섯 가지 빛'}</small></a>${ADMIN ? `<a href="#/admin" class="tag ${adminOn() ? 'f' : ''}" style="font-size:11px;padding:2px 8px;white-space:nowrap">${adminOn() ? '관리자' : '고객 보기'}</a>` : ''}
       <a class="ibtn wide" href="#/shop" aria-label="젬 지갑"><span class="mk">${inkBal()}</span></a>
       <button class="ibtn" data-act="mode" aria-label="밤낮 전환">${night ? '☾' : '☀'}</button>
       <button class="ibtn" data-act="menu" aria-label="메뉴">≡</button></header>`;
@@ -126,7 +132,7 @@
   }
   function menuSheet(title) {
     sheet(`<p class="eyebrow">MENU</p><div class="toc" style="margin-top:8px">
-      ${[['#/', '처음으로', '오팔 소개'], ['#/library', '보관함', '사람들과 열어 둔 풀이'], ['#/ask', 'Q&A', '하루 한 번 무료'], ['#/shop', '젬 충전', '크레딧과 구독'], ['#/faq', '자주 묻는 질문', '계산 방식과 환불']].map(([h, a, b]) => `<a class="it" href="${h}" data-close><div><b>${a}</b><small>${b}</small></div><span class="lk">›</span></a>`).join('')}</div>
+      ${[['#/', '처음으로', '오팔 소개'], ['#/library', '보관함', '사람들과 열어 둔 풀이'], ['#/ask', 'Q&A', '하루 한 번 무료'], ['#/shop', '젬 충전', '크레딧과 구독'], ['#/faq', '자주 묻는 질문', '계산 방식과 환불'], ...(ADMIN ? [['#/admin', '관리자', '테스트 도구']] : [])].map(([h, a, b]) => `<a class="it" href="${h}" data-close><div><b>${a}</b><small>${b}</small></div><span class="lk">›</span></a>`).join('')}</div>
       <div class="grid2" style="margin-top:16px"><button class="btn line sm" data-share>이 화면 공유</button><button class="btn sm" data-login>로그인</button></div>`, (el, close) => {
       el.querySelectorAll('[data-close]').forEach(a => a.onclick = close);
       el.querySelector('[data-share]').onclick = () => { close(); share(title); };
@@ -253,7 +259,9 @@
   const CITIES = Object.keys(S.PLACES).filter(p => !REGIONS.includes(p));
   function begin(modeArg, inviter) {
     const rel = modeArg === 'rel', inv = modeArg === 'invite';
+    const edit = modeArg === 'edit', editP = edit ? mainP() : null;
     const st = { cal: 'solar', unk: false, i: 0, rel: '친구' };
+    if (editP) { const o = dec(editP.code); Object.assign(st, { name: o.name, cal: o.cal, y: o.y, m: o.m, d: o.d, date: `${o.y}.${String(o.m).padStart(2, '0')}.${String(o.d).padStart(2, '0')}`, unk: !!o.timeUnknown, place: o.place || '서울', gender: o.gender, interest: o.interest, concern: o.concern }); if (!o.timeUnknown) Object.assign(st, { hh: o.hh, mi: o.mi, time: `${String(o.hh).padStart(2, '0')}:${String(o.mi).padStart(2, '0')}` }); }
     const steps = [
       { q: rel ? '추가할 사람의<br>이름을 적어 주세요' : inv ? `${esc(inviter)}님이<br>궁합을 보고 싶대요.<br>이름을 알려 주세요` : '뭐라고<br>불러 드릴까요?', hint: '별명도 괜찮아요.', body: () => `<input class="uline" id="v" maxlength="10" placeholder="이름" value="${esc(st.name || '')}">`, ok: () => (st.name = document.getElementById('v').value.trim()) ? '' : '이름을 적어 주세요' },
       { q: '태어난 날은요?', hint: '숫자 8자리로 적으면 돼요.', body: () => `<div class="seg" style="margin-bottom:18px">${[['solar', '양력'], ['lunar', '음력'], ['leap', '음력 윤달']].map(([k, v]) => `<button data-cal="${k}" class="${st.cal === k ? 'on' : ''}">${v}</button>`).join('')}</div><input class="uline" id="v" inputmode="numeric" placeholder="예) 2000.01.01" value="${esc(st.date || '')}">`,
@@ -274,7 +282,7 @@
       const sp = steps[st.i];
       $app.innerHTML = `<div class="flow"><div style="display:flex;align-items:center;gap:10px"><button class="ibtn" id="bk" aria-label="뒤로">←</button><div class="bar" style="flex:1">${steps.map((_, i) => `<i class="${i <= st.i ? 'on' : ''}"></i>`).join('')}</div></div>
         <h1 class="q">${sp.q}</h1><p class="hint">${sp.hint}</p><div class="body">${sp.body()}<div class="err" id="er"></div></div>
-        <button class="btn" id="nx">${st.i === steps.length - 1 ? '내 오팔 만들기' : '다음'}</button></div>`;
+        <button class="btn" id="nx">${st.i === steps.length - 1 ? (edit ? '고친 정보로 다시 보기' : '내 오팔 만들기') : '다음'}</button></div>`;
       document.getElementById('bk').onclick = () => { if (st.i === 0) history.back(); else { st.i--; draw(); } };
       sp.bind && sp.bind();
       if (sp.pick) document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { st[sp.pick] = b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b)); setTimeout(go, 220); });
@@ -295,6 +303,7 @@
         document.getElementById('sh').onclick = () => share('OPAL 케미 초대', link);
         return;
       }
+      if (edit && editP) { LS.set('profiles', profiles().filter(p => p.code !== editP.code)); addProfile(code, true, '나'); toast('정보를 고쳤어요'); location.hash = '#/me'; return; }
       addProfile(code, !rel, rel ? st.rel : '나');
       const ov = document.createElement('div'); ov.className = 'ink-reveal';
       ov.innerHTML = `<div class="blot"></div><div class="msg"><p class="eyebrow" style="color:#e8b9a8">${ilju(s)}일주 · ${S.EL_HAN[s.dmEl]}</p><p class="display" style="font-size:30px;margin-top:12px">${N(s)}${jo(s.name, '은', '는')}<br>${S.DM[s.dm].img}.</p></div>`;
@@ -422,7 +431,7 @@
     let s; try { s = sj(code); } catch { $app.innerHTML = top() + `<div class="page"><p class="lead" style="margin-top:40px">오팔을 읽을 수 없어요.</p><a class="btn" href="#/begin" style="margin-top:16px">다시 쓰기</a></div>`; bindTop(''); return; }
     const D = S.DM[s.dm], soft = brush() === 'soft', open = unl('report:' + s.key), nt = nature(s);
     $app.innerHTML = top('리포트') + `<div class="page">
-      <div class="cover"><div><p class="eyebrow">${ilju(s)}일주 · ${S.EL_HAN[s.dmEl]} · ${s.input.gender === 'M' ? '남' : '여'}</p><h1 class="who" style="margin-top:6px">${N(s)}의 오팔</h1><p class="lead small" style="margin-top:4px">${D.img}</p></div><span class="seal stamp">${s.pillars[2]}</span></div>
+      <div class="cover"><div><p class="eyebrow">${ilju(s)}일주 · ${S.EL_HAN[s.dmEl]} · ${s.input.gender === 'M' ? '남' : '여'}</p><h1 class="who" style="margin-top:6px">${N(s)}의 오팔</h1><p class="lead small" style="margin-top:4px">${D.img}</p>${mainP() && mainP().code === code ? '<a class="small mute" href="#/begin/edit" style="display:inline-block;margin-top:8px;text-decoration:underline">이름·생일 정보 수정</a>' : ''}</div><span class="seal stamp">${s.pillars[2]}</span></div>
       <div class="brush" style="margin-top:18px">${[['straight', '😎 솔직 모드'], ['soft', '🫶 다정 모드']].map(([k, v]) => `<button data-brush="${k}" class="${brush() === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">여덟 글자</h2></div>${ptable(s)}${open ? '' : lockBox(`<div class="card"><p class="small mute">오행 세력 · 숨은 글자 · 12운성 · 격국 · 조후</p><p style="font-size:20px;font-weight:700;margin-top:6px">${s.gyeok} · ${s.strength}</p><p class="prose" style="font-size:15px">${S.GYEOK_TXT[s.gyeok]}</p></div>`, '세부 분석 6가지 열기')}</section>
       <section class="sec"><div class="sec-head"><span class="no">02</span><h2 class="h2">타고난 결</h2></div>
@@ -710,7 +719,7 @@
   function library() {
     const list = profiles(), u = LS.get('unl', {});
     $app.innerHTML = top('보관함') + `<div class="page"><div class="cover" style="grid-template-columns:1fr"><div><p class="eyebrow">ARCHIVE</p><h1 class="who" style="margin-top:6px">보관함</h1></div></div>
-      <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">사람들</h2></div>${list.map(p => { const s = sj(p.code); return `<div class="person" style="--el:${EC[s.dmEl]}"><span class="av">${s.pillars[2][0]}</span><div><b>${N(s)}</b> <span class="tag" style="padding:1px 7px">${esc(p.rel)}</span><small>${s.solarStr} · ${ilju(s)}일주${unl('report:' + s.key) ? ' · 전권 열림' : ''}</small></div><a class="btn line sm" href="#/me/${p.code}">리포트</a>${p.me ? '' : `<button class="btn line sm" data-main="${p.code}">나로</button><button class="small mute" data-del="${p.code}">삭제</button>`}</div>`; }).join('') || '<p class="lead small">아직 없어요.</p>'}</section>
+      <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">사람들</h2></div>${list.map(p => { const s = sj(p.code); return `<div class="person" style="--el:${EC[s.dmEl]}"><span class="av">${s.pillars[2][0]}</span><div><b>${N(s)}</b> <span class="tag" style="padding:1px 7px">${esc(p.rel)}</span><small>${s.solarStr} · ${ilju(s)}일주${unl('report:' + s.key) ? ' · 전권 열림' : ''}</small></div><a class="btn line sm" href="#/me/${p.code}">리포트</a>${p.me ? '<a class="btn line sm" href="#/begin/edit">수정</a>' : `<button class="btn line sm" data-main="${p.code}">나로</button><button class="small mute" data-del="${p.code}">삭제</button>`}</div>`; }).join('') || '<p class="lead small">아직 없어요.</p>'}</section>
       <section class="sec"><div class="sec-head"><span class="no">02</span><h2 class="h2">열어 둔 풀이</h2></div><p class="lead small">${Object.keys(u).filter(k => !k.startsWith('ask:')).length}개 · 이 기기에 평생 보관돼요.</p></section>
       <p class="notice">로그인 기능이 붙으면 다른 기기에서도 그대로 열 수 있어요.</p></div>` + nav('');
     bindTop('보관함');
@@ -730,6 +739,38 @@
   }
 
   /* ── router ── */
+  /* ── 관리자 ── */
+  function admin() {
+    if (!ADMIN) {
+      $app.innerHTML = top('관리자') + `<div class="page"><div class="cover" style="grid-template-columns:1fr"><div><p class="eyebrow">ADMIN</p><h1 class="who" style="margin-top:6px">관리자 로그인</h1><p class="lead small">관리자 토큰을 넣어 주세요.</p></div></div>
+        <input class="field" id="tk" type="password" autocomplete="current-password" placeholder="관리자 토큰" style="margin-top:18px"><div class="err" id="er"></div><button class="btn" id="go" style="margin-top:12px">들어가기</button></div>` + nav('');
+      bindTop('관리자');
+      const go = async () => { const tok = document.getElementById('tk').value.trim(); const r = tok && await verifyAdmin(tok); if (!r) { document.getElementById('er').textContent = '토큰이 맞지 않아요'; return; } LS.set('admin', tok); ADMIN = r; toast('관리자 모드가 켜졌어요'); admin(); };
+      document.getElementById('go').onclick = go; document.getElementById('tk').onkeydown = e => { if (e.key === 'Enter') go(); };
+      return;
+    }
+    const cust = LS.get('adminCustomer', false), m = mainP();
+    $app.innerHTML = top('관리자') + `<div class="page"><div class="cover" style="grid-template-columns:1fr"><div><p class="eyebrow">ADMIN</p><h1 class="who" style="margin-top:6px">관리자 테스트 도구</h1><p class="lead small">이 기기에서만 적용돼요. 손님 화면에는 영향이 없어요.</p></div></div>
+      <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">보기 모드</h2></div>
+        <div class="seg"><button data-v="0" class="${cust ? '' : 'on'}">관리자 (전부 열림)</button><button data-v="1" class="${cust ? 'on' : ''}">손님처럼 보기</button></div>
+        <p class="small mute" style="margin-top:8px">관리자 모드에서는 모든 리포트·궁합·택일·이용권이 젬 없이 열려요. ‘손님처럼 보기’로 바꾸면 무료 화면과 잠금, 결제 흐름을 그대로 볼 수 있어요.</p></section>
+      <section class="sec"><div class="sec-head"><span class="no">02</span><h2 class="h2">결제 테스트</h2></div>
+        <div class="card"><dl class="kv"><dt>결제 모드</dt><dd>${ADMIN.payMode === 'live' ? '실결제 (라이브)' : '테스트 (실제 청구 없음)'}</dd><dt>연동 방식</dt><dd>${ADMIN.clientKeyType}</dd><dt>내 젬</dt><dd>${inkBal()}개</dd></dl></div>
+        <div class="grid2" style="margin-top:12px"><button class="btn line sm" data-ink="10">테스트 젬 +10</button><button class="btn line sm" data-ink="0">젬 0으로</button></div>
+        <a class="btn sm" href="#/checkout/g1" style="margin-top:8px">${won(2990)} 결제창 테스트</a>
+        <p class="small mute" style="margin-top:8px">테스트 모드에서는 결제창에서 끝까지 진행해도 실제로 돈이 나가지 않아요. 내역은 토스페이먼츠 개발자센터에서 볼 수 있어요.</p></section>
+      <section class="sec"><div class="sec-head"><span class="no">03</span><h2 class="h2">데이터</h2></div>
+        <div class="grid2"><a class="btn line sm" href="${m ? '#/begin/edit' : '#/begin'}">${m ? '내 정보 수정' : '내 오팔 만들기'}</a><button class="btn line sm" data-lock>열어 둔 리포트 잠그기</button></div>
+        <button class="btn line sm" data-reset style="margin-top:8px">이 기기 데이터 모두 지우기 (처음 방문처럼)</button></section>
+      <button class="small mute" data-out style="margin-top:24px;text-decoration:underline">관리자 모드 끄기</button></div>` + nav('');
+    bindTop('관리자');
+    $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { LS.set('adminCustomer', b.dataset.v === '1'); toast(b.dataset.v === '1' ? '손님 화면으로 봐요' : '관리자 모드로 봐요'); admin(); });
+    $app.querySelectorAll('[data-ink]').forEach(b => b.onclick = () => { const n = +b.dataset.ink; if (n) addInk(n, '관리자 테스트 충전'); else addInk(-inkBal(), '관리자 초기화'); admin(); });
+    $app.querySelector('[data-lock]').onclick = () => { if (!confirm('이 기기에서 열어 둔 리포트를 모두 잠글까요?')) return; LS.set('unl', {}); LS.set('sub', 0); toast('잠갔어요'); admin(); };
+    $app.querySelector('[data-reset]').onclick = () => { if (!confirm('프로필, 젬, 열어 둔 리포트를 모두 지울까요? 관리자 로그인은 유지돼요.')) return; const tok = LS.get('admin', null); Object.keys(localStorage).filter(k => k.startsWith('op_')).forEach(k => localStorage.removeItem(k)); LS.set('admin', tok); toast('지웠어요'); admin(); };
+    $app.querySelector('[data-out]').onclick = () => { LS.set('admin', null); LS.set('adminCustomer', false); ADMIN = null; toast('관리자 모드를 껐어요'); location.hash = '#/'; };
+  }
+
   function route() {
     const h = location.hash.slice(1) || '/', [p, qs] = h.split('?'), a = p.split('/').filter(Boolean), ch = new URLSearchParams(qs || '').get('ch');
     window.scrollTo(0, 0);
@@ -752,6 +793,7 @@
         case 'shop': return shop();
         case 'checkout': return checkout(a[1]);
         case 'library': return library();
+        case 'admin': return admin();
         case 'faq': case 'terms': case 'privacy': case 'refund': return doc(a[0]);
         default: return home();
       }
@@ -759,4 +801,5 @@
   }
   window.addEventListener('hashchange', route);
   route();
+  { const tok = LS.get('admin', null); if (tok) verifyAdmin(tok).then(r => { if (r) { ADMIN = r; route(); } else LS.set('admin', null); }); }
 })();
