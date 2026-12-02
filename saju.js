@@ -41,6 +41,16 @@
     return off;
   }
 
+
+  // 지장간 [천간index, 비율] (본기 먼저)
+  const JIJANG = [[[9, 1]], [[5, .6], [9, .2], [7, .2]], [[0, .6], [2, .2], [4, .2]], [[1, 1]], [[4, .6], [1, .2], [9, .2]], [[2, .6], [6, .2], [4, .2]], [[3, .7], [5, .3]], [[5, .6], [3, .2], [1, .2]], [[6, .6], [8, .2], [4, .2]], [[7, 1]], [[4, .6], [7, .2], [3, .2]], [[8, .7], [0, .3]]];
+  // 12운성: 양간은 순행, 음간은 역행. 장생 위치
+  const STAGES = ['장생', '목욕', '관대', '건록', '제왕', '쇠', '병', '사', '묘', '절', '태', '양'];
+  const SAENG = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3];
+  function unseong(g, z) { return STAGES[g % 2 === 0 ? (z - SAENG[g] + 12) % 12 : (SAENG[g] - z + 12) % 12]; }
+  // 출생지 경도
+  const PLACES = { '서울': { lon: 126.98 }, '부산': { lon: 129.08 }, '대구': { lon: 128.60 }, '인천': { lon: 126.71 }, '광주': { lon: 126.85 }, '대전': { lon: 127.38 }, '울산': { lon: 129.31 }, '세종': { lon: 127.29 }, '수원': { lon: 127.03 }, '성남': { lon: 127.13 }, '고양': { lon: 126.83 }, '용인': { lon: 127.18 }, '부천': { lon: 126.78 }, '안산': { lon: 126.83 }, '의정부': { lon: 127.05 }, '춘천': { lon: 127.73 }, '원주': { lon: 127.95 }, '강릉': { lon: 128.88 }, '속초': { lon: 128.59 }, '청주': { lon: 127.49 }, '충주': { lon: 127.93 }, '천안': { lon: 127.15 }, '공주': { lon: 127.12 }, '서산': { lon: 126.45 }, '전주': { lon: 127.15 }, '군산': { lon: 126.71 }, '익산': { lon: 126.96 }, '목포': { lon: 126.39 }, '여수': { lon: 127.66 }, '순천': { lon: 127.49 }, '포항': { lon: 129.37 }, '경주': { lon: 129.22 }, '안동': { lon: 128.73 }, '구미': { lon: 128.34 }, '창원': { lon: 128.68 }, '진주': { lon: 128.11 }, '김해': { lon: 128.89 }, '통영': { lon: 128.43 }, '거제': { lon: 128.62 }, '제주': { lon: 126.53 }, '서귀포': { lon: 126.56 }, '울릉': { lon: 130.90 }, '평양': { lon: 125.75 }, '개성': { lon: 126.55 }, '함흥': { lon: 127.53 } };
+
   /* 입력 → 사주 원국 */
   function compute(input) {
     // input: {name, y,m,d, cal:'solar'|'lunar'|'leap', hh, mi, timeUnknown, gender:'M'|'F'}
@@ -53,17 +63,21 @@
     }
     // ── 시간 보정 ──
     // 1) 그 시절 한국 시계의 UTC 오프셋: 1954.3.21~1961.8.9 는 UTC+8:30, 그 외 UTC+9, 서머타임 기간은 +1시간
-    // 2) 연주·월주(절기 기준)는 절기 시각표가 베이징 시간(UTC+8) 기준이라 UTC+8 로 환산해 판정
-    // 3) 일주·시주는 서울 평균태양시(동경 126.98° ≈ UTC+8:28)로 판정
+    // 2) 연주·월주(절기)는 절기 시각표 기준인 베이징 시간(UTC+8)으로 환산해 판정
+    // 3) 일주·시주는 출생지 경도의 평균태양시(경도 1° = 4분)로 판정
+    const place = PLACES[input.place] || PLACES['서울'];
     const clockOff = koreaClockOffsetMin(y, m, d, hh);
     const utcMs = Date.UTC(y, m - 1, d, hh, mi) - clockOff * 60000;
     const asClock = off => { const t = new Date(utcMs + off * 60000); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes()]; };
-    const bj = asClock(480), lmt = input.timeUnknown ? [y, m, d, 12, 0] : asClock(508);
+    const lmtOff = Math.round(place.lon * 4);
+    const bj = asClock(480), lmt = input.timeUnknown ? [y, m, d, 12, 0] : asClock(lmtOff);
     const ec = L.Solar.fromYmdHms(bj[0], bj[1], bj[2], bj[3], bj[4], 0).getLunar().getEightChar();
     const ecDH = L.Solar.fromYmdHms(lmt[0], lmt[1], lmt[2], lmt[3], lmt[4], 0).getLunar().getEightChar();
     const pillars = [ec.getYear(), ec.getMonth(), ecDH.getDay(), ecDH.getTime()];
     const dm = ganIdx(pillars[2][0]);
+    const dmEl = GAN_EL[dm];
     const birthYear = y;
+    const correction = input.timeUnknown ? 0 : lmtOff - clockOff; // 시계 대비 보정 분
 
     const cols = ['년주', '월주', '일주', '시주'].map((label, i) => {
       const gz = pillars[i];
@@ -72,38 +86,62 @@
       return {
         label, gz, hidden,
         gan: { ch: gz[0], ko: GAN_KO[g], el: GAN_EL[g], ten: i === 2 ? '일간' : tenGod(dm, g) },
-        zhi: { ch: gz[1], ko: ZHI_KO[z], el: ZHI_EL[z], ten: tenGod(dm, ZHI_MAIN[z]) }
+        zhi: { ch: gz[1], ko: ZHI_KO[z], el: ZHI_EL[z], ten: tenGod(dm, ZHI_MAIN[z]), stage: unseong(dm, z), jj: JIJANG[z].map(([gg, w]) => ({ ch: GAN[gg], ko: GAN_KO[gg], el: GAN_EL[gg], ten: tenGod(dm, gg), w })) }
       };
     });
     const active = cols.filter(c => !c.hidden);
     const elCount = [0, 0, 0, 0, 0];
     const tenCount = {}; TEN.forEach(t => tenCount[t] = 0);
     const groupCount = [0, 0, 0, 0, 0];
-    active.forEach((c, i) => {
+    active.forEach(c => {
       elCount[c.gan.el]++; elCount[c.zhi.el]++;
       if (c.gan.ten !== '일간') { tenCount[c.gan.ten]++; groupCount[groupOf(c.gan.ten)]++; }
       tenCount[c.zhi.ten]++; groupCount[groupOf(c.zhi.ten)]++;
     });
 
-    // 신강/신약 (월지 3, 일지 2, 나머지 1)
-    const dmEl = GAN_EL[dm];
-    const supportEls = [dmEl, (dmEl + 4) % 5];
-    let sup = 0, tot = 0;
+    // 오행 세력(지장간 포함 가중치): 천간 1, 지지는 년1·월2.4·일1.4·시1 을 지장간 비율대로 나눔
+    const BW = [1, 2.4, 1.4, 1];
+    const elPow = [0, 0, 0, 0, 0], tenPow = {}; TEN.forEach(t => tenPow[t] = 0);
     cols.forEach((c, i) => {
       if (c.hidden) return;
-      if (i !== 2) { tot += 1; if (supportEls.includes(c.gan.el)) sup += 1; }
-      const w = i === 1 ? 3 : i === 2 ? 2 : 1;
-      tot += w; if (supportEls.includes(c.zhi.el)) sup += w;
+      if (i !== 2) { elPow[c.gan.el] += 1; tenPow[c.gan.ten] += 1; } else elPow[c.gan.el] += 1;
+      c.zhi.jj.forEach(h => { elPow[h.el] += BW[i] * h.w; tenPow[h.ten] += BW[i] * h.w; });
     });
-    const ratio = sup / tot;
-    const strong = ratio >= 0.5;
-    const strength = ratio >= 0.65 ? '매우 신강' : ratio >= 0.5 ? '신강' : ratio >= 0.35 ? '신약' : '매우 신약';
-    // 용신(단순화): 신강 → 식상/재성/관성 중 가장 부족한 기운, 신약 → 인성/비겁 중 부족한 기운
+    const powSum = elPow.reduce((a, b) => a + b, 0);
+    const elPct = elPow.map(v => Math.round(v / powSum * 100));
+
+    // 신강·신약 5단계 (일간 제외, 비겁+인성 세력 비율)
+    const supportEls = [dmEl, (dmEl + 4) % 5];
+    const sup = elPow.reduce((a, v, e) => a + (supportEls.includes(e) ? v : 0), 0) - 1; // 일간 자신 제외
+    const ratio = sup / (powSum - 1);
+    // 기준값은 1950~2010년생 무작위 표본의 분포(하위10%·30%·상위30%·10%)로 보정
+    const strengthLv = ratio >= 0.627 ? 4 : ratio >= 0.495 ? 3 : ratio >= 0.316 ? 2 : ratio >= 0.191 ? 1 : 0;
+    const strength = ['극신약', '신약', '중화', '신강', '극신강'][strengthLv];
+    const strong = ratio >= 0.41;
+
+    // 계절·조후
+    const mz = zhiIdx(pillars[1][1]);
+    const season = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][mz]; // 0봄 1여름 2가을 3겨울
+    const joho = season === 1 ? 4 : season === 3 ? 1 : -1; // 여름은 수, 겨울은 화가 필요
+
+    // 용신: 억부 기준 후보 중 가장 약한 기운, 조후가 급하면 조후 우선
     const cand = strong ? [1, 2, 3] : [4, 0];
-    const candEls = cand.map(gi => (dmEl + gi) % 5).sort((a, b) => elCount[a] - elCount[b]);
-    const yong = candEls[0];
+    const candEls = cand.map(gi => (dmEl + gi) % 5).sort((a, b) => elPow[a] - elPow[b]);
+    let yong = candEls[0], yongWhy = strong ? '억부' : '억부';
+    if (joho >= 0 && elPct[joho] < 12 && (candEls.includes(joho) || elPct[joho] === 0)) { yong = joho; yongWhy = '조후'; }
     const favorable = strong ? [(dmEl + 1) % 5, (dmEl + 2) % 5, (dmEl + 3) % 5] : [dmEl, (dmEl + 4) % 5];
+    if (!favorable.includes(yong)) favorable.push(yong);
     const unfavorable = [0, 1, 2, 3, 4].filter(e => !favorable.includes(e));
+
+    // 격국(월지 지장간 중 천간에 드러난 것 우선, 없으면 본기)
+    const stemsShown = [0, 1, 3].filter(i => !cols[i].hidden).map(i => ganIdx(pillars[i][0]));
+    const mjj = JIJANG[mz].map(([gg]) => gg);
+    const gyeokStem = mjj.find(gg => stemsShown.includes(gg)) ?? mjj[0];
+    let gyeokTen = tenGod(dm, gyeokStem);
+    const gyeok = gyeokTen === '비견' ? '건록격' : gyeokTen === '겁재' ? '양인격' : gyeokTen + '격';
+
+    // 대표 십신(세력 기준 상위 2)
+    const tenTop = TEN.map(t => [t, tenPow[t]]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
 
     // 대운
     const yun = ec.getYun(input.gender === 'M' ? 1 : 0);
@@ -114,7 +152,7 @@
       return { gz: x.getGanZhi(), ko: ko(x.getGanZhi()), startAge, endAge: startAge + 9, startYear: birthYear + startAge - 1, endYear: birthYear + startAge + 8 };
     });
 
-    const base = { input, birthYear, pillars, cols, dm, dmEl, elCount, tenCount, groupCount, strong, strength, ratio, yong, favorable, unfavorable, dws, daeun: dy, forward: yun.isForward ? yun.isForward() : true, solarStr: `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}` };
+    const base = { input, birthYear, pillars, cols, dm, dmEl, elCount, elPow, elPct, tenCount, tenPow, tenTop, groupCount, strong, strength, strengthLv, ratio, season, joho, yong, yongWhy, favorable, unfavorable, gyeok, gyeokTen, place: input.place && PLACES[input.place] ? input.place : '서울', correction, dws, daeun: dy, solarStr: `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}` };
     base.daeun.forEach(x => Object.assign(x, scoreGZ(base, x.gz)));
     base.sinsal = sinsal(base);
     return base;
@@ -234,5 +272,5 @@
     ['연구·개발', '교육·상담', '문서·출판', '의료·전문 자격직']
   ];
 
-  global.Saju = { compute, scoreGZ, monthGZ, yearGZ, ko, tenGod, groupOf, ganIdx, zhiIdx, GAN, ZHI, GAN_KO, ZHI_KO, GAN_EL, ZHI_EL, EL, EL_HAN, EL_CLS, TEN, TEN_KEY, GROUP, DM, GROUP_TXT, ELI, CAREER };
+  global.Saju = { PLACES, STAGES, JIJANG, compute, scoreGZ, monthGZ, yearGZ, ko, tenGod, groupOf, ganIdx, zhiIdx, GAN, ZHI, GAN_KO, ZHI_KO, GAN_EL, ZHI_EL, EL, EL_HAN, EL_CLS, TEN, TEN_KEY, GROUP, DM, GROUP_TXT, ELI, CAREER };
 })(window);

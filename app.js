@@ -260,6 +260,7 @@
       { q: '태어난 시간은요?', hint: '모르면 ‘시간 모름’을 눌러 주세요. 여섯 글자로 풀어요.', body: () => `<input class="uline" id="v" inputmode="numeric" placeholder="19:26" value="${esc(st.time || '')}" ${st.unk ? 'disabled' : ''}><div class="opts" style="margin-top:18px"><button class="opt ${st.unk ? 'on' : ''}" id="unk">시간 모름</button></div>`,
         bind: () => { const v = document.getElementById('v'); v.oninput = () => { const d = v.value.replace(/\D/g, '').slice(0, 4); v.value = d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d; }; document.getElementById('unk').onclick = e => { st.unk = !st.unk; e.currentTarget.classList.toggle('on', st.unk); v.disabled = st.unk; }; },
         ok: () => { if (st.unk) return ''; const m = document.getElementById('v').value.match(/^(\d{2}):(\d{2})$/); if (!m || +m[1] > 23 || +m[2] > 59) return '예) 07:30 처럼 적어 주세요'; st.time = m[0]; st.hh = +m[1]; st.mi = +m[2]; return ''; } },
+      { q: '태어난 곳은요?', hint: '태어난 지역의 경도로 실제 태양시를 계산해요. 같은 시각이라도 서울과 부산은 시(時)가 달라질 수 있어요.', body: () => `<select class="uline" id="v" style="font-size:22px">${Object.keys(S.PLACES).map(p => `<option ${(st.place || '서울') === p ? 'selected' : ''}>${p}</option>`).join('')}<option value="서울" data-abroad>해외 · 모름 (서울 기준)</option></select>`, ok: () => { st.place = document.getElementById('v').value; return ''; } },
       { q: '성별은요?', hint: '대운이 흐르는 방향을 정하는 데 쓰여요.', body: () => `<div class="opts">${[['F', '여성'], ['M', '남성']].map(([k, v]) => `<button class="opt ${st.gender === k ? 'on' : ''}" data-v="${k}">${v}</button>`).join('')}</div>`, pick: 'gender' },
       rel ? { q: '어떤 사이인가요?', hint: '케미 맵에 표시돼요.', body: () => `<div class="opts">${['연인', '배우자', '가족', '친구', '동료', '썸'].map(k => `<button class="opt ${st.rel === k ? 'on' : ''}" data-v="${k}">${k}</button>`).join('')}</div>`, pick: 'rel' }
         : { q: '요즘 가장<br>마음 쓰이는 건요?', hint: '리포트에서 먼저 짚어 드려요.', body: () => `<div class="opts">${['돈', '일과 진로', '사랑', '사람 관계', '건강', '전체 흐름'].map(k => `<button class="opt ${st.interest === k ? 'on' : ''}" data-v="${k}">${k}</button>`).join('')}</div>`, pick: 'interest' },
@@ -280,7 +281,7 @@
       const sp = steps[st.i]; const e = sp.ok ? sp.ok() : (sp.pick && !st[sp.pick] ? '하나를 골라 주세요' : '');
       if (e) { document.getElementById('er').textContent = e; return; }
       if (st.i < steps.length - 1) { st.i++; draw(); return; }
-      const inp = { name: st.name, y: st.y, m: st.m, d: st.d, cal: st.cal, hh: st.unk ? 12 : st.hh, mi: st.unk ? 0 : st.mi, timeUnknown: st.unk, gender: st.gender, interest: st.interest, concern: st.concern };
+      const inp = { name: st.name, y: st.y, m: st.m, d: st.d, cal: st.cal, hh: st.unk ? 12 : st.hh, mi: st.unk ? 0 : st.mi, timeUnknown: st.unk, place: st.place || '서울', gender: st.gender, interest: st.interest, concern: st.concern };
       const code = enc(inp), s = sj(code);
       if (inv) {
         const link = location.href.split('#')[0] + '#/add/' + code;
@@ -307,7 +308,7 @@
     const tot = s.elCount.reduce((a, b) => a + b, 0) || 1;
     return `<div class="ptable">${order.map(i => `<div class="cap">${['년주', '월주', '일주', '시주'][i]}</div>`).join('')}${order.map(i => cell(s.cols[i], 'gan', i)).join('')}${order.map(i => cell(s.cols[i], 'zhi', i)).join('')}</div>
       <div style="margin-top:18px">${s.elCount.map((v, i) => `<div class="elrow" style="--el:${EC[i]}"><b>${S.EL[i]}</b><span class="t"><i style="width:${v / tot * 100}%"></i></span><em>${v}</em></div>`).join('')}</div>
-      <p class="small mute" style="margin-top:12px">${s.solarStr} ${s.input.timeUnknown ? '· 시간 모름' : `${String(s.input.hh).padStart(2, '0')}:${String(s.input.mi).padStart(2, '0')}`}${s.input.cal !== 'solar' ? ' · 음력 입력' : ''} · ${s.strength} · 대운 ${s.dws}세 시작</p>`;
+      <p class="small mute" style="margin-top:12px">${s.solarStr} ${s.input.timeUnknown ? '· 시간 모름' : `${String(s.input.hh).padStart(2, '0')}:${String(s.input.mi).padStart(2, '0')}`}${s.input.cal !== 'solar' ? ' · 음력 입력' : ''} · ${esc(s.place)} 출생${s.input.timeUnknown ? '' : ` (실제 태양시 ${s.correction > 0 ? '+' : ''}${s.correction}분 보정)`} · 대운 ${s.dws}세 시작</p>`;
   }
   function verdict(text, soft, label) {
     return `<div class="verdict ${soft ? 'open' : ''}"><span class="lb">${label || (soft ? '다정 모드' : '솔직 모드')}</span><p>${text}</p>${soft ? '' : `<div class="cover-ink" data-open><span>탭해서 확인하기</span><small>솔직 모드 한마디</small></div>`}</div>`;
@@ -351,7 +352,7 @@
     root.querySelectorAll('#dc button').forEach(b => b.onclick = () => { sel.idx = +b.dataset.i; draw(1); });
     draw(1);
   }
-  function pastYears(s) {
+  function pastYears(s, locked) {
     if (s.curIdx < 0) return '<p class="lead">아직 첫 대운이 시작되기 전이에요.</p>';
     const ys = []; for (let y = Math.max(s.birthYear + 1, CY - 10); y < CY; y++) ys.push([y, s.ys(y).total]);
     const so = ys.slice().sort((a, b) => b[1] - a[1]), cur = s.daeun[s.curIdx], prev = s.daeun[s.curIdx - 1];
@@ -359,10 +360,58 @@
     t += `${cur.startYear}년부터는 ‘${meaning(s, cur)}’${jo(meaning(s, cur), '으로', '로')} 삶의 주제가 옮겨 왔어요. 지금은 이 계절의 ${s.age - cur.startAge + 1}년째예요.`;
     if (so.length) t += `\n\n지난 10년 가운데 순풍이 가장 셌던 해는 ${so[0][0]}년, 맞바람이 셌던 해는 ${so[so.length - 1][0]}년이에요. 그 무렵을 떠올려 보세요.`;
     return `<div class="yrs">${ys.slice(-10).map(([y, v]) => `<div class="yr ${v >= 62 ? 'g' : v <= 38 ? 'b' : ''}"><b>${y}</b>${y - s.birthYear + 1}세</div>`).join('')}</div>
-      <div class="tags" style="margin-top:10px"><span class="tag f">순풍</span><span class="tag s">맞바람</span><span class="tag">보통</span></div><p class="prose" style="margin-top:16px;font-size:15.5px">${t}</p>
-      ${verdict(brush() === 'soft' ? SEASON[cur.label][2] : SEASON[cur.label][1], brush() === 'soft')}`;
+      <div class="tags" style="margin-top:10px"><span class="tag f">순풍</span><span class="tag s">맞바람</span><span class="tag">보통</span></div>${locked ? lockBox(`<p class="prose" style="margin-top:16px;font-size:15.5px">${t}</p>`, '지난 10년 풀이 보기') : `<p class="prose" style="margin-top:16px;font-size:15.5px">${t}</p>
+      ${verdict(brush() === 'soft' ? SEASON[cur.label][2] : SEASON[cur.label][1], brush() === 'soft')}`}`;
   }
-  const CH = [['타고난 결, 깊이', '십신 분포와 다섯 갈래, 타고난 별'], ['올해와 내년', '세운과 다가올 열두 달'], ['돈의 길', '재물 그릇, 돈이 트이는 해, 새는 곳'], ['일의 길', '맞는 일, 움직일 해와 지킬 해'], ['사랑의 결', '연애의 모양과 인연의 달'], ['몸과 오행', '약한 기운과 생활의 처방'], ['인생의 계절 전부', '열 번의 대운 풀이'], ['운을 여는 습관', '색·방향·숫자·습관'], ['Q&A', '남긴 질문의 답장 + 추가 질문 2회']];
+
+  /* ── 세분화 분석 + 통계 ── */
+  const ST = window.OPAL_STATS || null;
+  const pct = (v, n) => Math.max(0.1, Math.round(v / n * 1000) / 10);
+  function ratioRank(r) { // 표본 분포 분위점으로 '상위 몇 %' 추정
+    const q = [[0, 0], [0.191, 10], [0.316, 30], [0.405, 50], [0.495, 70], [0.627, 90], [1, 100]];
+    for (let i = 1; i < q.length; i++) if (r <= q[i][0]) { const [a, pa] = q[i - 1], [b, pb] = q[i]; return Math.round(pa + (r - a) / (b - a) * (pb - pa)); }
+    return 99;
+  }
+  function statItems(s) {
+    if (!ST) return [];
+    const it = [], n = ST.n;
+    const rk = Math.min(99, Math.max(1, 100 - ratioRank(s.ratio)));
+    it.push([`기운의 세기 상위 ${rk}%`, `나를 돕는 기운(비겁·인성)의 비중이 ${Math.round(s.ratio * 100)}%예요. 100명을 세우면 ${rk}번째쯤으로 ${rk <= 30 ? '자기 힘이 센 편' : rk >= 70 ? '주변의 힘을 빌려 쓰는 편' : '균형에 가까운 편'}이에요.`]);
+    if (!s.input.timeUnknown) { const k = s.elCount.join(''), c = ST.pat[k] || 1; it.push([`같은 오행 구성 ${pct(c, n)}%`, `목${s.elCount[0]}·화${s.elCount[1]}·토${s.elCount[2]}·금${s.elCount[3]}·수${s.elCount[4]} 조합은 ${pct(c, n) < 1 ? '1,000명 중 ' + Math.max(1, Math.round(c / n * 1000)) + '명꼴로 드문' : '100명 중 ' + Math.round(c / n * 100) + '명꼴인'} 구성이에요.`]); }
+    s.elCount.forEach((v, i) => { if (!v) it.push([`${S.EL[i]} 없는 사주 ${pct(ST.miss[i], n)}%`, `${S.EL[i]}(${S.EL_HAN[i]})이 하나도 없는 사람은 ${pct(ST.miss[i], n)}%예요. ${S.EL_NONE[i]}`]); });
+    it.push([`${s.tenTop[0]} 중심형 ${pct(ST.top[s.tenTop[0]] || 1, n)}%`, `지장간까지 따진 세력에서 ${s.tenTop[0]}이 가장 큰 사람은 ${pct(ST.top[s.tenTop[0]] || 1, n)}%예요. ${S.TEN_DETAIL[s.tenTop[0]]}`]);
+    it.push([`${s.gyeok} ${pct(ST.gyeok[s.gyeok] || 1, n)}%`, `사주의 큰 틀(격국)은 ${s.gyeok}이에요. ${S.GYEOK_TXT[s.gyeok]}`]);
+    s.sinsal.forEach(x => ST.sinsal[x.name] && ST.sinsal[x.name] / ST.n < 0.4 && it.push([`${x.name} ${pct(ST.sinsal[x.name], n)}%`, `${x.name}을 가진 사람은 ${pct(ST.sinsal[x.name], n)}%예요. ${S.SINSAL_DESC[x.name] || x.desc}`]));
+    return it;
+  }
+  function statCard(s, locked) {
+    const it = statItems(s); if (!it.length) return '';
+    const row = ([h, t]) => `<div style="padding:12px 0;border-top:1px solid var(--line)"><b style="font-size:15px">${h}</b><p style="margin-top:4px;line-height:1.75;font-size:14.5px">${t}</p></div>`;
+    const head = `<p class="small mute" style="margin-bottom:4px">같은 엔진으로 계산한 ${ST.n.toLocaleString()}명(1950~2010년생 표본)과 비교했어요.</p>`;
+    return `<div class="card">${head}${row(it[0])}${locked ? lockBox(it.slice(1).map(row).join(''), `비교 항목 ${it.length - 1}개 더 보기`) : it.slice(1).map(row).join('')}</div>`;
+  }
+  // 잠긴 영역은 실제 문장 대신 같은 길이의 뒤섞인 글자를 넣어 개발자도구로도 읽을 수 없게 함
+  const HG = '가나다라마바사아자차카타파하고노도로모보소오조초코토포호그느드르므브스으즈츠크트프흐기니디리미비시이지치키티피히';
+  const scramble = html => html.replace(/>([^<]+)</g, (m, t) => '>' + t.replace(/[가-힣]/g, () => HG[Math.floor(Math.random() * HG.length)]).replace(/\d/g, () => Math.floor(Math.random() * 10)) + '<');
+  function lockBox(html, label) {
+    return `<div class="lockbox"><div class="blur" aria-hidden="true">${scramble('>' + html + '<').slice(1, -1)}</div><button class="lockcta" data-buy><b>${label || '풀 리포트에서 이어 보기'}</b><small>모든 리포트 ${won(INK_WON)}</small></button></div>`;
+  }
+  function deep(s) {
+    const D2 = S.DM[s.dm], order = [3, 2, 1, 0], dz = s.cols[2].zhi;
+    const sl = s.season, rel = [0, 1, 2, 3, 4].map(k => (s.dmEl + k) % 5);
+    const seasonEl = [0, 1, 3, 4][sl];
+    const relIdx = rel.indexOf(seasonEl) === 4 ? 1 : rel.indexOf(seasonEl) === 0 ? 0 : rel.indexOf(seasonEl) === 1 ? 2 : rel.indexOf(seasonEl) === 3 ? 3 : 4;
+    const pctRow = s.elPct.map((v, i) => `<div class="elrow" style="--el:${EC[i]}"><b>${S.EL[i]}</b><span class="t"><i style="width:${v}%"></i></span><em>${v}%</em></div>`).join('');
+    const jjTable = `<div class="ptable" style="margin-top:6px">${order.map(i => `<div class="cap">${['년지', '월지', '일지', '시지'][i]}</div>`).join('')}${order.map(i => { const c = s.cols[i]; return c.hidden ? '<div class="c" style="--el:var(--line)"><div class="k">모름</div></div>' : `<div class="c" style="--el:${EC[c.zhi.el]}"><div class="k" style="font-size:12px;line-height:1.5">${c.zhi.jj.map(h => `${h.ch} ${h.ten}`).join('<br>')}</div><div class="t">${c.zhi.stage}</div></div>`; }).join('')}</div><p class="small mute" style="margin-top:6px">각 칸 위: 지지 속 숨은 글자(지장간)와 십신 · 아래: 12운성</p>`;
+    const lv = s.strengthLv;
+    return `<div class="card"><p class="small mute" style="margin-bottom:8px">오행 세력 (지장간 포함, 월지 가중)</p>${pctRow}</div>
+      <div class="card"><p class="small mute" style="margin-bottom:8px">숨은 글자와 12운성</p>${jjTable}<p class="prose" style="margin-top:12px;font-size:15px">${S.STAGE_TXT[dz.stage]} 배우자 자리(일지)는 ${dz.ten}이에요. ${S.PALACE[dz.ten] || ''}</p></div>
+      <div class="card"><p class="small mute" style="margin-bottom:8px">기운의 세기 · 5단계</p><div style="display:flex;gap:4px">${['극신약', '신약', '중화', '신강', '극신강'].map((x, i) => `<span style="flex:1;text-align:center;padding:8px 0;border-radius:8px;font-size:12.5px;${i === lv ? 'background:var(--text);color:var(--bg);font-weight:700' : 'background:var(--line)'}">${x}</span>`).join('')}</div><p class="prose" style="margin-top:12px;font-size:15px">${S.STRENGTH_TXT[lv]}</p></div>
+      <div class="card"><p class="small mute" style="margin-bottom:8px">격국 · 사주의 큰 틀</p><p style="font-size:20px;font-weight:700">${s.gyeok}</p><p class="prose" style="margin-top:6px;font-size:15px">${S.GYEOK_TXT[s.gyeok]}</p></div>
+      <div class="card"><p class="small mute" style="margin-bottom:8px">계절과 조후</p><p class="prose" style="font-size:15px">${S.SEASON_NAME[sl]}에 태어났어요. ${S.SEASON_REL[relIdx]}${s.joho >= 0 ? ` ${sl === 1 ? '더운 계절이라 식혀 줄 수(水)' : '추운 계절이라 데워 줄 화(火)'}가 ${s.elPct[s.joho]}% 있어요. ${s.elPct[s.joho] < 12 ? '조후가 부족해 이 기운을 채우는 게 최우선이에요.' : '조후는 알맞게 갖춰져 있어요.'}` : ''}\n\n필요한 기운(용신)은 ‘${S.EL[s.yong]}(${S.EL_HAN[s.yong]})’, 판단 근거는 ${s.yongWhy === '조후' ? '계절의 온도 균형(조후)' : '힘의 균형(억부)'}이에요.</p></div>
+      <div class="card"><p class="small mute" style="margin-bottom:8px">대표 성향 두 가지</p>${s.tenTop.map(t => `<p style="line-height:1.8;margin-bottom:8px"><span class="tag f">${t}</span> ${S.TEN_DETAIL[t]}</p>`).join('')}${s.elPct.map((v, i) => v >= 35 ? `<p style="line-height:1.8;margin-bottom:8px"><span class="tag s">${S.EL[i]} 과다</span> ${S.EL_MANY[i]}</p>` : '').join('')}</div>`;
+  }
+  const CH = [['타고난 결, 깊이', '오행 세력·지장간·12운성·격국·조후·통계'], ['올해와 내년', '세운과 다가올 열두 달'], ['돈의 길', '재물 그릇, 돈이 트이는 해, 새는 곳'], ['일의 길', '맞는 일, 움직일 해와 지킬 해'], ['사랑의 결', '연애의 모양과 인연의 달'], ['몸과 오행', '약한 기운과 생활의 처방'], ['인생의 계절 전부', '열 번의 대운 풀이'], ['운을 여는 습관', '색·방향·숫자·습관'], ['Q&A', '남긴 질문의 답장 + 추가 질문 2회']];
 
   function me(code) {
     if (!code) { const m = mainP(); if (!m) { location.hash = '#/begin'; return; } code = m.code; }
@@ -371,13 +420,14 @@
     $app.innerHTML = top('리포트') + `<div class="page">
       <div class="cover"><div><p class="eyebrow">${ilju(s)}일주 · ${S.EL_HAN[s.dmEl]} · ${s.input.gender === 'M' ? '남' : '여'}</p><h1 class="who" style="margin-top:6px">${N(s)}의 오팔</h1><p class="lead small" style="margin-top:4px">${D.img}</p></div><span class="seal stamp">${s.pillars[2]}</span></div>
       <div class="brush" style="margin-top:18px">${[['straight', '😎 솔직 모드'], ['soft', '🫶 다정 모드']].map(([k, v]) => `<button data-brush="${k}" class="${brush() === k ? 'on' : ''}">${v}</button>`).join('')}</div>
-      <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">여덟 글자</h2></div>${ptable(s)}</section>
+      <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">여덟 글자</h2></div>${ptable(s)}${open ? '' : lockBox(`<div class="card"><p class="small mute">오행 세력 · 숨은 글자 · 12운성 · 격국 · 조후</p><p style="font-size:20px;font-weight:700;margin-top:6px">${s.gyeok} · ${s.strength}</p><p class="prose" style="font-size:15px">${S.GYEOK_TXT[s.gyeok]}</p></div>`, '세부 분석 6가지 열기')}</section>
       <section class="sec"><div class="sec-head"><span class="no">02</span><h2 class="h2">타고난 결</h2></div>
-        <div class="tags">${D.strong.map(x => `<span class="tag f">${x}</span>`).join('')}${D.weak.map(x => `<span class="tag s">${x}</span>`).join('')}${s.sinsal.map(x => `<span class="tag">${x.name}</span>`).join('')}</div>
-        ${verdict(soft ? D.heal : D.spicy, soft)}<p class="prose" style="margin-top:22px">${nt.t}</p><div class="note-rx"><b>처방</b>${nt.rx}</div></section>
+        <div class="tags">${D.strong.map(x => `<span class="tag f">${x}</span>`).join('')}${open ? D.weak.map(x => `<span class="tag s">${x}</span>`).join('') + s.sinsal.map(x => `<span class="tag">${x.name}</span>`).join('') : `<span class="tag">약점 ${D.weak.length}개 · 신살 ${s.sinsal.length}개 잠김</span>`}</div>
+        ${verdict(soft ? D.heal : D.spicy, soft)}${open ? `<p class="prose" style="margin-top:22px">${nt.t}</p><div class="note-rx"><b>처방</b>${nt.rx}</div>` : `<p class="prose" style="margin-top:22px">${nt.t.split('\n\n')[0]}</p>${lockBox(`<p class="prose">${nt.t.split('\n\n').slice(1).join('\n\n')}</p><div class="note-rx"><b>처방</b>${nt.rx}</div>`, '나머지 풀이와 처방 보기')}`}</section>
+      <section class="sec"><div class="sec-head"><span class="no">+</span><h2 class="h2">통계로 본 나</h2></div>${statCard(s, !open)}</section>
       
       <section class="sec" style="margin-top:28px"><div class="sec-head"><span class="no">03</span><h2 class="h2">인생의 계절</h2></div><p class="lead small" style="margin-bottom:12px">사주는 10년마다 ‘대운’이라는 큰 계절을 맞아요. ${N(s)}의 계절은 끝자리 ${s.dws % 10}세마다 바뀌어요.</p>${seasons(s, !open)}</section>
-      <section class="sec"><div class="sec-head"><span class="no">04</span><h2 class="h2">지나온 해</h2></div>${pastYears(s)}</section>
+      <section class="sec"><div class="sec-head"><span class="no">04</span><h2 class="h2">지나온 해</h2></div>${pastYears(s, !open)}</section>
       <section class="sec"><div class="sec-head"><span class="no">PRO</span><h2 class="h2">풀 리포트</h2>${open ? '<span class="tag f">열림</span>' : `<span class="mk">${PRODUCT.report.ink}</span>`}</div>
         <div class="toc">${CH.map(([a, b], i) => `<div class="it ${open ? 'open' : ''}" data-ch="${i + 1}"><span class="n">${NUMHZ[i]}</span><div><b>${a}</b><small>${b}</small></div><span class="lk">${open ? '›' : '잠김'}</span></div>`).join('')}</div>
         <div class="grid2" style="margin-top:18px"><a class="btn line sm" href="#/newyear/${code}">${CY + 1} 신년 리포트</a><a class="btn line sm" href="#/people">케미 맵 보기</a></div></section>
@@ -408,7 +458,7 @@
     const ys = s.ys(CY), yn = s.ys(CY + 1), cur = s.daeun[s.curIdx];
     const bars = (k, color) => `<div class="bars">${months.map(x => `<div><i class="${x.sc[k] < 40 ? 'lo' : ''}" style="height:${x.sc[k]}px;${color ? 'background:' + color : ''}"></i>${x.m}월</div>`).join('')}</div>`;
     const c = [];
-    c.push(`<p class="prose">${D.body}</p><div class="card"><p class="small mute">십신 분포</p><div class="bars">${S.TEN.map(t => `<div><i style="height:${6 + s.tenCount[t] * 22}px"></i>${t}<br>${s.tenCount[t]}</div>`).join('')}</div></div>
+    c.push(`<p class="prose">${D.body}</p>${deep(s)}<p class="small mute" style="margin:18px 0 6px">통계로 본 나</p>${statCard(s, false)}<div class="card"><p class="small mute">십신 분포</p><div class="bars">${S.TEN.map(t => `<div><i style="height:${6 + s.tenCount[t] * 22}px"></i>${t}<br>${s.tenCount[t]}</div>`).join('')}</div></div>
       <div class="card"><dl class="kv">${G.map((g, i) => `<dt>${g.name} ${s.groupCount[i]}</dt><dd>${s.groupCount[i] >= 3 ? g.many : s.groupCount[i] === 0 ? g.none : `${g.key}의 기운이 알맞게 있어요.`}</dd>`).join('')}</dl></div>
       <div class="card"><p class="small mute" style="margin-bottom:8px">타고난 별</p>${s.sinsal.length ? s.sinsal.map(x => `<p style="margin-bottom:8px;line-height:1.7"><span class="tag s">${x.name}</span> ${S.SINSAL_DESC[x.name] || x.desc}</p>`).join('') : '<p class="lead">특별한 신살이 없는 담백한 사주예요. 기복이 적다는 뜻이기도 해요.</p>'}</div>`);
     c.push(`<p class="prose">${CY}년 ${S.ko(S.yearGZ(CY))}년의 기운은 ‘${ys.label}’. 전체 ${ys.total} · 돈 ${ys.money} · 사랑 ${ys.love} · 일 ${ys.work} · 사람 ${ys.people}.${cur ? ` 큰 계절인 ${cur.ko} 대운(${SEASON[cur.label][0]}) 위에 올해의 기운이 얹혀 있어요.` : ''}\n\n${CY + 1}년 ${S.ko(S.yearGZ(CY + 1))}년은 전체 ${yn.total}. ${yn.total > ys.total + 3 ? '올해보다 분명히 나아져요.' : yn.total >= ys.total - 3 ? '올해와 비슷하게 이어져요.' : '조금 속도를 늦출 해예요.'}</p>
@@ -425,7 +475,7 @@
     c.push(`<p class="prose">배우자의 자리에 ${sp}${jo(sp, '이', '가')} 앉아 있어요. 연애의 열쇠말은 ‘${S.TEN_KEY[sp]}’. ${['비견', '겁재'].includes(sp) ? '친구처럼 대등한 사이가 잘 맞아요.' : ['식신', '상관'].includes(sp) ? '웃음과 표현이 많은 연애가 잘 맞아요.' : ['편재', '정재'].includes(sp) ? '현실적으로 서로를 챙기는 연애를 해요.' : ['편관', '정관'].includes(sp) ? '믿음직하고 책임감 있는 사람에게 끌려요.' : '말이 통하고 마음을 기댈 수 있는 사람이 필요해요.'}${s.sinsal.some(x => x.name === '도화살') ? ' 도화살이 있어 매력이 쉽게 눈에 띄어요.' : ''}</p>
       <div class="card"><p class="small mute">열두 달 사랑의 온도</p>${bars('love', 'var(--fire)')}<p class="lead small" style="margin-top:10px">인연이 가까운 달 <b>${lm[0].y}.${lm[0].m}</b>, <b>${lm[1].y}.${lm[1].m}</b> · 말을 아낄 달 <b>${lm[11].y}.${lm[11].m}</b></p></div>`);
     const mn = s.elCount.indexOf(Math.min(...s.elCount)), mx = s.elCount.indexOf(Math.max(...s.elCount));
-    c.push(`<p class="prose">가장 옅은 기운은 ${S.EL[mn]}(${S.ELI[mn].organ}), 가장 짙은 기운은 ${S.EL[mx]}(${S.ELI[mx].organ})예요.</p><div class="card"><dl class="kv"><dt>챙길 음식</dt><dd>${S.ELI[mn].food}</dd><dt>살필 곳</dt><dd>${S.ELI[mn].organ}</dd><dt>습관</dt><dd>${S.ELI[mn].act}</dd></dl><p class="small mute" style="margin-top:10px">의학적 진단이 아닌 명리학 참고 정보예요.</p></div>`);
+    c.push(`<p class="prose">가장 옅은 기운은 ${S.EL[mn]}(${S.ELI[mn].organ}), 가장 짙은 기운은 ${S.EL[mx]}(${S.ELI[mx].organ})이에요.</p><div class="card"><dl class="kv"><dt>챙길 음식</dt><dd>${S.ELI[mn].food}</dd><dt>살필 곳</dt><dd>${S.ELI[mn].organ}</dd><dt>습관</dt><dd>${S.ELI[mn].act}</dd></dl><p class="small mute" style="margin-top:10px">의학적 진단이 아닌 명리학 참고 정보예요.</p></div>`);
     c.push(s.daeun.map((d, i) => `<div class="card" style="${i === s.curIdx ? 'border-color:var(--text)' : ''}"><p class="eyebrow" style="color:${i === s.curIdx ? 'var(--fire)' : 'var(--mute)'}">${d.startAge}~${d.endAge}세 · ${d.startYear}~${d.endYear}${i === s.curIdx ? ' · 지금' : ''}</p><p class="h3" style="margin-top:4px">${d.ko} 대운 · ${SEASON[d.label][0]}</p><p class="lead small" style="margin-top:6px">‘${meaning(s, d)}’의 10년. ${soft ? SEASON[d.label][2] : SEASON[d.label][1]}</p><p class="small mute" style="margin-top:6px">전체 ${d.total} · 돈 ${d.money} · 사랑 ${d.love} · 일 ${d.work}</p></div>`).join(''));
     const Y = S.ELI[s.yong];
     c.push(`<div class="card"><dl class="kv"><dt>돕는 기운</dt><dd>${S.EL[s.yong]}(${S.EL_HAN[s.yong]})</dd><dt>색</dt><dd>${Y.color}</dd><dt>방향</dt><dd>${Y.dir}</dd><dt>숫자</dt><dd>${Y.num}</dd><dt>음식</dt><dd>${Y.food}</dd><dt>곁에 둘 것</dt><dd>${Y.item}</dd><dt>습관</dt><dd>${Y.act}</dd><dt>기회의 해</dt><dd>${yongYears(s).join(', ')}</dd></dl></div>${verdict(soft ? '작은 습관 하나가 운의 방향을 바꿔요. 천천히 해도 괜찮아요.' : '부적보다 습관이다. 오늘 하나만 바꿔라.', soft)}`);
