@@ -113,7 +113,7 @@
     const night = document.documentElement.dataset.mode === 'night';
     return `<header class="top"><a href="#/" class="seal logo" aria-label="오팔 홈"></a>
       <a class="brand" href="#/"><b>OPAL</b><small>${sub || '나를 이루는 다섯 가지 빛'}</small></a>${ADMIN ? `<a href="#/admin" class="tag ${adminOn() ? 'f' : ''}" style="font-size:11px;padding:2px 8px;white-space:nowrap">${adminOn() ? '관리자' : '고객 보기'}</a>` : ''}
-      <a class="ibtn wide" href="#/shop" aria-label="젬 지갑"><span class="mk">${inkBal()}</span></a>
+      
       <button class="ibtn" data-act="mode" aria-label="밤낮 전환">${night ? '☾' : '☀'}</button>
       <button class="ibtn" data-act="menu" aria-label="메뉴">≡</button></header>`;
   }
@@ -135,7 +135,7 @@
   }
   function menuSheet(title) {
     sheet(`<p class="eyebrow">MENU</p><div class="toc" style="margin-top:8px">
-      ${[['#/', '처음으로', '오팔 소개'], ['#/library', '보관함', '사람들과 열어 둔 풀이'], ['#/ask', 'Q&A', '하루 한 번 무료'], ['#/shop', '젬 충전', '크레딧과 구독'], ['#/faq', '자주 묻는 질문', '계산 방식과 환불'], ...(ADMIN ? [['#/admin', '관리자', '테스트 도구']] : [])].map(([h, a, b]) => `<a class="it" href="${h}" data-close><div><b>${a}</b><small>${b}</small></div><span class="lk">›</span></a>`).join('')}</div>
+      ${[['#/', '처음으로', '오팔 소개'], ['#/library', '보관함', '사람들과 열어 둔 풀이'], ['#/ask', 'Q&A', '하루 한 번 무료'], ['#/shop', '가격·결제 내역', '모든 리포트 2,990원'], ['#/faq', '자주 묻는 질문', '계산 방식과 환불'], ...(ADMIN ? [['#/admin', '관리자', '테스트 도구']] : [])].map(([h, a, b]) => `<a class="it" href="${h}" data-close><div><b>${a}</b><small>${b}</small></div><span class="lk">›</span></a>`).join('')}</div>
       <div class="grid2" style="margin-top:16px"><button class="btn line sm" data-share>이 화면 공유</button><button class="btn sm" data-login>로그인</button></div>`, (el, close) => {
       el.querySelectorAll('[data-close]').forEach(a => a.onclick = close);
       el.querySelector('[data-share]').onclick = () => { close(); share(title); };
@@ -149,21 +149,20 @@
   }
 
   /* 구매 시트 */
+  const priceOf = pid => PRODUCT[pid].ink * INK_WON;
   function buy(key, pid, after) {
     if (unl(key)) return after();
-    const p = PRODUCT[pid];
-    const draw = (el, close) => {
-      const bal = inkBal(), enough = bal >= p.ink;
+    const p = PRODUCT[pid], price = priceOf(pid), credit = pid === 'ask';
+    if (credit && LS.get('askc', 0) > 0) { LS.set('askc', LS.get('askc', 0) - 1); return after(); }
+    sheet('', (el, close) => {
       el.innerHTML = `<p class="eyebrow">OPEN</p><h3 class="h2" style="margin:8px 0 4px">${p.name}</h3><p class="lead small">${p.desc}</p>
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span>필요한 젬</span><span class="mk" style="font-size:16px">${p.ink}</span></div>
-        <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13.5px" class="mute"><span>내 젬</span><span>${bal}개</span></div>
-        ${enough ? `<button class="btn seal-b" data-go style="margin-top:18px">젬 ${p.ink}개로 열기</button>` : `<p class="small" style="margin:16px 0 4px;color:var(--fire)">젬이 ${p.ink - bal}개 부족해요. 충전하고 바로 열어요.</p>${packList()}<button class="btn" data-charge style="margin-top:14px" disabled>결제하기</button>`}
-        <p class="notice">1젬 = ${won(INK_WON)} · 토스페이먼츠 안전결제 · 자동결제 없음 · 미사용 젬은 결제 후 7일 이내 전액 환불</p>`;
-      if (enough) el.querySelector('[data-go]').onclick = () => { addInk(-p.ink, p.name); setUnl(key); close(); toast(`${p.name}${jo(p.name, '이', '가')} 열렸어요`); after(); };
-      else bindPacks(el, () => draw(el, close));
-    };
-    sheet('', draw);
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span>가격</span><b class="price" style="font-size:22px">${won(price)}</b></div>
+        <button class="btn seal-b" data-go style="margin-top:16px">${won(price)} 결제하고 바로 보기</button>
+        <p class="notice">결제하면 바로 열려요 · 자동결제 없음 · 안전결제</p>`;
+      el.querySelector('[data-go]').onclick = () => goCheckout('r' + pid, after, credit ? 'askc' : key);
+    });
   }
+
   function packList() { return `<div>${PACKS.map((k, i) => `<div class="pack" data-pk="${i}"><span class="mk" style="font-size:16px">${k.n}</span><div><b>젬 ${k.n}개</b>${k.tag ? `<span class="badge">${k.tag}</span>` : ''}<br><small>개당 ${won(Math.round(k.won / k.n))}</small></div><b class="price">${won(k.won)}</b></div>`).join('')}</div>`; }
   function bindPacks(el, done) {
     let sel = -1; const btn = el.querySelector('[data-charge]');
@@ -172,29 +171,32 @@
   }
 
   /* ── 결제 (토스페이먼츠 결제위젯) ── */
-  function goCheckout(id, done) {
+  function grantUnlock(k) { if (!k) return; if (k === 'askc') LS.set('askc', LS.get('askc', 0) + 1); else setUnl(k); }
+  function goCheckout(id, done, ukey) {
     if (!PAY_LIVE) { // 로컬 파일 미리보기 등 서버가 없는 환경 → 데모 지급
-      const p = PACKS.find(x => x.id === id) || PASS;
-      if (!confirm('서버 없는 미리보기 환경이라 데모로 지급할게요. (실제 결제 없음)')) return;
-      if (p.n) addInk(p.n, '데모 충전 ' + won(p.won)); else LS.set('sub', Math.max(Date.now(), LS.get('sub', 0)) + p.days * 864e5);
+      if (!confirm('서버 없는 미리보기 환경이라 데모로 열어 둘게요. (실제 결제 없음)')) return;
+      if (id === PASS.id) LS.set('sub', Math.max(Date.now(), LS.get('sub', 0)) + PASS.days * 864e5); else grantUnlock(ukey);
       document.querySelector('.sheet-bg')?.remove(); toast('데모로 지급했어요'); return done && done();
     }
     sessionStorage.setItem('op_return', location.pathname + location.hash);
+    if (ukey) sessionStorage.setItem('op_ukey', ukey); else sessionStorage.removeItem('op_ukey');
     document.querySelector('.sheet-bg')?.remove();
     location.hash = '#/checkout/' + id;
   }
   function loadScript(src) { return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   async function checkout(id) {
-    const pk = PACKS.find(x => x.id === id), pass = id === PASS.id ? PASS : null;
-    if (!pk && !pass) { location.hash = '#/shop'; return; }
-    const name = pk ? `젬 ${pk.n}개` : pass.name, amount = pk ? pk.won : pass.won;
-    const what = pk ? `풀이를 여는 데 쓰는 젬 ${pk.n}개 · 유효기간 결제일로부터 1년` : `모든 달의 길일 캘린더 보기 · 결제일로부터 30일 · 자동결제 없음`;
+    const rp = /^r([a-z]+)$/.exec(id || ''), pd = rp && PRODUCT[rp[1]], pass = id === PASS.id ? PASS : null;
+    if (!pd && !pass) { location.hash = '#/shop'; return; }
+    const ukey = sessionStorage.getItem('op_ukey') || '';
+    if (pd && !ukey) { toast('열 리포트를 먼저 골라 주세요'); location.hash = '#/me'; return; }
+    const name = pd ? pd.name : pass.name, amount = pd ? priceOf(rp[1]) : pass.won;
+    const what = pd ? `${pd.desc} · 결제하면 바로 열려요` : `모든 달의 길일 캘린더 보기 · 결제일로부터 30일 · 자동결제 없음`;
     $app.innerHTML = top('결제') + `<div class="page">
       <div class="cover" style="grid-template-columns:1fr"><div><p class="eyebrow">CHECKOUT</p><h1 class="who" style="margin-top:6px">${name}</h1><p class="lead small" style="margin-top:4px">${what}</p></div></div>
       <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span class="lead">결제 금액</span><b class="price" style="font-size:24px">${won(amount)}</b></div>
       <div id="mode"></div>
       <div id="wbox" style="background:#fff;border-radius:20px;margin-top:12px;overflow:hidden"><div id="pm"></div><div id="agree"></div></div>
-      <label class="card" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="ack" style="margin-top:4px;accent-color:#b26bff"><span class="small" style="line-height:1.7">젬과 이용권은 결제 후 7일 이내, 사용 전이면 전액 환불돼요. 다만 풀이는 여는 즉시 제공이 끝나는 디지털 콘텐츠라 <b>열람한 풀이는 청약철회가 제한</b>된다는 점을 확인했어요. <a href="#/refund" style="color:var(--water)">환불 규정</a></span></label>
+      <label class="card" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="ack" style="margin-top:4px;accent-color:#b26bff"><span class="small" style="line-height:1.7">풀이는 결제하는 즉시 열리는 디지털 콘텐츠라 <b>결제 후에는 청약철회가 제한</b>된다는 점을 확인했어요. 단, 결제 후 풀이가 열리지 않는 등 제공에 문제가 있으면 전액 환불돼요. <a href="#/refund" style="color:var(--water)">환불 규정</a></span></label>
       <button class="btn seal-b" id="pay" style="margin-top:14px" disabled>결제 수단 불러오는 중…</button>
       <p class="small mute" style="margin-top:12px;text-align:center">결제는 토스페이먼츠가 안전하게 처리해요. 카드 정보는 OPAL에 저장되지 않아요.</p>
     </div>`;
@@ -204,7 +206,7 @@
       const [cfg] = await Promise.all([fetch('/api/config').then(r => { if (!r.ok) throw new Error('config'); return r.json(); }), loadScript('https://js.tosspayments.com/v2/standard')]);
       if (cfg.mode === 'test') $app.querySelector('#mode').innerHTML = '<div class="notice" style="border:1px solid var(--earth);color:var(--earth)">지금은 <b>테스트 결제 모드</b>예요. 실제로 청구되지 않으니 아무 카드 정보로 끝까지 진행해 봐도 돼요. 토스페이먼츠 계약 후 라이브 키를 넣으면 실제 결제로 바뀌어요.</div>';
       const orderIdNew = () => { const rnd = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); return `opal-${id}-${Date.now().toString(36)}${rnd}`; };
-      const base = { orderName: `OPAL ${name}`, successUrl: location.origin + '/pay-success.html', failUrl: location.origin + '/pay-fail.html' };
+      const base = { orderName: `OPAL ${name}`, successUrl: location.origin + '/pay-success.html' + (ukey ? '?k=' + encodeURIComponent(ukey) : ''), failUrl: location.origin + '/pay-fail.html' };
       const needAck = () => { if (ack.checked) return true; toast('환불 규정 확인에 체크해 주세요'); ack.closest('label').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; };
       if (/_gck_/.test(cfg.clientKey)) {
         // 결제위젯(주문서형) 키
@@ -248,7 +250,7 @@
       <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">오팔에서 볼 수 있는 것</h2></div>
         ${[['◆', '무료 리포트', '여덟 글자, 타고난 성향, 인생 그래프, 지나온 해', '무료', '#/me'], ['✦', '풀 리포트', '돈·일·사랑·건강·대운·행운 루틴·Q&A 9챕터', PRODUCT.report.ink, '#/me'], ['★', `${CY + 1} 신년 리포트`, '열두 달 흐름과 분야별 베스트 달', PRODUCT.newyear.ink, '#/newyear'], ['∞', '케미 맵', '내 사람들과의 궁합을 한 장에', '무료', '#/people'], ['♥', '정밀 궁합 · 모임 케미', '둘의 끌림과 충돌, 셋 이상의 역할', `${PRODUCT.pair.ink}·${PRODUCT.group.ink}`, '#/people'], ['◷', '길일 캘린더 · 택일', '나에게 맞는 날, 목적별 베스트 데이', '무료·' + PRODUCT.taekil.ink, '#/timing'], ['✎', '오팔로그', '기분을 기록하면 나에게 맞는 날의 패턴이 보여요', '무료', '#/diary'], ['?', 'Q&A', '하루 한 번 무료 질문', '무료·1', '#/ask']]
           .map(([z, a, b, c, h]) => `<a class="prod" href="${h}"><span class="hz">${z}</span><div><b>${a}</b><small>${b}</small></div>${typeof c === 'number' || /\d/.test(c) && c !== '무료' ? `<span class="mk">${c}</span>` : `<span class="tag">${c}</span>`}</a>`).join('')}
-        <p class="small mute" style="margin-top:10px">모든 리포트 ${won(INK_WON)} (젬 1개) · 묶음으로 충전하면 더 저렴해요</p></section>
+        <p class="small mute" style="margin-top:10px">모든 리포트 ${won(INK_WON)} · 결제하면 바로 열려요</p></section>
       <section class="sec"><div class="sec-head"><span class="no">02</span><h2 class="h2">오팔의 약속</h2></div>
         <div class="card flat"><dl class="kv"><dt>정확한 계산</dt><dd>절기 기준 만세력, 서울 경도 보정(-30분), 음력·윤달 변환</dd><dt>같은 답</dt><dd>같은 사주는 언제 열어도 같은 풀이</dd><dt>정직한 화면</dt><dd>가짜 후기, 끝나지 않는 할인 타이머를 쓰지 않아요</dd><dt>개인정보</dt><dd>사주 정보는 이 기기에만 저장되고, 결제 정보는 토스페이먼츠가 처리해요</dd></dl></div></section>
       <footer class="foot"><b>OPAL 오팔</b><br>상호 (입력) · 대표 (입력) · 사업자등록번호 (입력) · 통신판매업 (입력)<br>문의 (이메일 입력) · 명리학에 기반한 엔터테인먼트·참고용 콘텐츠예요. 중요한 결정은 스스로 내려 주세요.
@@ -694,7 +696,7 @@
       <div class="card"><p class="small mute">열두 달 흐름</p><div class="bars">${ms.map(x => `<div><i class="${x.sc.total < 40 ? 'lo' : ''}" style="height:${x.sc.total}px"></i>${x.m}월</div>`).join('')}</div></div>
       <div class="card"><dl class="kv">${[['total', '전체'], ['money', '돈'], ['love', '사랑'], ['work', '일'], ['people', '사람']].map(([k, n]) => `<dt>${n}</dt><dd>좋은 달 <b>${best(k)[0].m}월·${best(k)[1].m}월</b> · 조심할 달 ${best(k)[11].m}월</dd>`).join('')}</dl></div>
       <div class="toc">${ms.map(x => `<div class="it"><span class="n">${x.m}</span><div><b>${S.ko(x.gz)}월 · ${x.sc.label}</b><small>${x.sc.total >= 62 ? '밀어붙여도 좋은 달' : x.sc.total <= 38 ? '무리하지 말고 정리할 달' : '평소의 걸음을 지킬 달'} · 돈 ${x.sc.money} / 사랑 ${x.sc.love} / 일 ${x.sc.work}</small></div></div>`).join('')}</div>`
-      : `<p class="lead">${Y}년 열두 달의 흐름을 분야별로 정리해 드려요.</p><div class="card"><div class="bars blur">${ms.map(x => `<div><i style="height:${x.sc.total}px"></i>${x.m}월</div>`).join('')}</div></div><button class="btn seal-b" data-buy style="margin-top:18px">젬 ${PRODUCT.newyear.ink}개로 신년 리포트 열기</button>`;
+      : `<p class="lead">${Y}년 열두 달의 흐름을 분야별로 정리해 드려요.</p><div class="card"><div class="bars blur">${ms.map(x => `<div><i style="height:${x.sc.total}px"></i>${x.m}월</div>`).join('')}</div></div><button class="btn seal-b" data-buy style="margin-top:18px">${won(priceOf('newyear'))}으로 신년 리포트 열기</button>`;
     $app.innerHTML = top('신년 리포트') + `<div class="page"><div class="cover"><div><p class="eyebrow">${Y} · ${S.yearGZ(Y)}</p><h1 class="who" style="margin-top:6px">${N(s)}의 ${Y} 신년 리포트</h1></div><span class="seal stamp">${S.yearGZ(Y)}</span></div><section class="sec">${body}</section></div>` + nav('#/me');
     bindTop(`${Y} 신년 리포트`);
     $app.querySelector('[data-buy]')?.addEventListener('click', () => buy(key, 'newyear', () => newyear(code)));
@@ -749,7 +751,7 @@
         ${open ? c.why.map(([t, d]) => `<div class="note-rx"><b>${t}</b>${d}</div>`).join('') + `
         <div class="card"><p class="small mute">함께하기 좋은 달</p><div class="bars">${ms.map(x => `<div><i style="height:${x.v}px;background:var(--fire)"></i>${x.m}월</div>`).join('')}</div><p class="lead small" style="margin-top:10px">함께 여행하거나 중요한 이야기를 꺼내기 좋은 달 <b>${bm[0].y}.${bm[0].m}</b>, <b>${bm[1].y}.${bm[1].m}</b> · 말을 아낄 달 <b>${bm[11].y}.${bm[11].m}</b></p></div>
         <div class="card"><p class="small mute">지금 두 사람의 계절</p><p class="lead" style="margin-top:6px">${N(A)}: ${ca ? `${ca.ko} · ${SEASON[ca.label][0]}` : '첫 대운 전'}<br>${N(B)}: ${cb ? `${cb.ko} · ${SEASON[cb.label][0]}` : '첫 대운 전'}</p><p class="lead small" style="margin-top:8px">${ca && cb && ca.label === cb.label ? '같은 계절을 지나고 있어 서로의 고민을 잘 알아줄 수 있어요.' : '서로 다른 계절을 지나는 중이라, 한쪽이 바쁠 때 다른 쪽이 기다려 주는 지혜가 필요해요.'}</p></div>`
-        : `<div class="card"><p class="blur lead">${c.why.map(w => w[1]).join(' ')}</p></div><button class="btn seal-b" data-buy style="margin-top:14px">젬 ${PRODUCT.pair.ink}개로 정밀 궁합 열기</button>`}</section>
+        : `<div class="card"><p class="blur lead">${c.why.map(w => w[1]).join(' ')}</p></div><button class="btn seal-b" data-buy style="margin-top:14px">${won(priceOf('pair'))}으로 정밀 궁합 열기</button>`}</section>
       <a class="btn line" href="#/people" style="margin-top:30px">케미 맵으로</a></div>` + nav('#/people');
     bindTop('궁합');
     $app.querySelector('[data-buy]')?.addEventListener('click', () => buy(key, 'pair', () => pair(a, b)));
@@ -868,7 +870,7 @@
     const m = mainP(); if (!m) { location.hash = '#/begin'; return; }
     const s = sj(m.code), hist = LS.get('asks', []), freeLeft = LS.get('qt', '') !== TODAY;
     $app.innerHTML = top('Q&A') + `<div class="page"><div class="cover" style="grid-template-columns:1fr"><div><p class="eyebrow">ASK</p><h1 class="who" style="margin-top:6px">무엇이<br>궁금하세요?</h1></div></div>
-      <div class="card"><p class="small" style="font-weight:700;margin-bottom:4px">궁금한 걸 골라 주세요</p>${qPicker()}<textarea class="field" id="q" maxlength="120" style="min-height:64px;margin-top:10px" placeholder="보기에 없으면 직접 적어도 돼요"></textarea><button class="btn" id="go" style="margin-top:10px">${freeLeft ? '무료로 묻기 (오늘 1회)' : `젬 ${PRODUCT.ask.ink}개로 묻기`}</button>
+      <div class="card"><p class="small" style="font-weight:700;margin-bottom:4px">궁금한 걸 골라 주세요</p>${qPicker()}<textarea class="field" id="q" maxlength="120" style="min-height:64px;margin-top:10px" placeholder="보기에 없으면 직접 적어도 돼요"></textarea><button class="btn" id="go" style="margin-top:10px">${freeLeft ? '무료로 묻기 (오늘 1회)' : (LS.get('askc', 0) > 0 ? `추가 질문권으로 묻기 (${LS.get('askc', 0)}회 남음)` : `${won(priceOf('ask'))}으로 묻기`)}</button>
         <p class="small mute" style="margin-top:10px">무료 질문은 매일 자정에 한 번씩 다시 채워져요.</p></div>
       <div class="qa">${hist.map(([q, a, d]) => `<div class="m me">${esc(q)}</div><div class="m ai">${a}<span class="small mute" style="display:block;margin-top:6px">${d}</span></div>`).join('')}</div></div>` + nav('');
     bindTop('Q&A'); bindPicker($app, $app.querySelector('#q'));
@@ -882,15 +884,16 @@
 
   /* ── 지갑 · 보관함 · 안내 ── */
   function shop() {
-    $app.innerHTML = top('젬') + `<div class="page"><div class="cover"><div><p class="eyebrow">GEM WALLET</p><h1 class="who" style="margin-top:6px">내 젬 <span class="mk" style="font-size:30px">${inkBal()}</span></h1></div></div>
-      <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">젬 충전하기</h2></div>${packList()}<button class="btn" data-charge disabled style="margin-top:14px">묶음을 골라 주세요</button>
-        <p class="notice">토스페이먼츠로 안전하게 결제돼요. 자동결제는 없고, 쓰지 않은 젬은 결제 후 7일 이내 전액 환불돼요. 젬 유효기간은 결제일로부터 1년이에요.</p></section>
-      <section class="sec"><div class="sec-head"><span class="no">02</span><h2 class="h2">젬으로 여는 것</h2></div>${Object.values(PRODUCT).map(p => `<div class="prod"><div><b>${p.name}</b><small>${p.desc}</small></div><span class="mk">${p.ink}</span></div>`).join('')}
-        <a class="prod" href="#/checkout/pass30"><div><b>길일 캘린더 30일 이용권</b><small>모든 달의 길일 보기 · 자동결제 없음</small></div><span class="tag">${subOn() ? new Date(LS.get('sub', 0)).toLocaleDateString('ko-KR') + '까지' : won(SUB_WON)}</span></a></section>
-      <section class="sec"><div class="sec-head"><span class="no">04</span><h2 class="h2">결제 내역</h2></div>${LS.get('orders', []).map(o => `<div class="prod"><div><b>${esc(o.orderName)}${o.mode === 'test' ? ' <span class="tag s" style="padding:2px 7px">테스트</span>' : ''}</b><small>${new Date(o.approvedAt).toLocaleString('ko-KR')} · ${esc(o.method || '')} · ${esc(o.orderId)}</small></div><div style="flex:none;text-align:right"><b>${won(o.amount)}</b>${o.receiptUrl ? `<br><a class="small" style="color:var(--water)" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">영수증</a>` : ''}</div></div>`).join('') || '<p class="lead small">아직 결제 내역이 없어요.</p>'}</section>
-      <section class="sec"><div class="sec-head"><span class="no">03</span><h2 class="h2">사용 내역</h2></div>${LS.get('ledger', []).map(l => `<div class="prod"><div><b>${esc(l.why)}</b><small>${new Date(l.at).toLocaleString('ko-KR')}</small></div><span class="mk" style="color:${l.n > 0 ? 'var(--wood)' : 'var(--fire)'}">${l.n > 0 ? '+' : ''}${l.n}</span></div>`).join('') || '<p class="lead small">아직 내역이 없어요.</p>'}</section></div>` + nav('');
-    bindTop('젬 지갑'); bindPacks($app, shop);
+    const askc = LS.get('askc', 0);
+    $app.innerHTML = top('가격') + `<div class="page"><div class="cover" style="grid-template-columns:1fr"><div><p class="eyebrow">PRICE</p><h1 class="who" style="margin-top:6px">모든 리포트 ${won(INK_WON)}</h1><p class="lead small" style="margin-top:6px">충전 없이, 보고 싶은 리포트만 그때그때 결제해요. 결제하면 바로 열려요.</p></div></div>
+      <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">가격</h2></div>${Object.entries(PRODUCT).map(([k, p]) => `<div class="prod"><div><b>${p.name}</b><small>${p.desc}</small></div><b class="price">${won(priceOf(k))}</b></div>`).join('')}
+        <a class="prod" href="#/checkout/pass30"><div><b>길일 캘린더 30일 이용권</b><small>모든 달의 길일 보기 · 자동결제 없음</small></div><span class="tag">${subOn() ? new Date(LS.get('sub', 0)).toLocaleDateString('ko-KR') + '까지' : won(SUB_WON)}</span></a>
+        ${askc ? `<p class="lead small" style="margin-top:10px">남은 추가 질문권: <b>${askc}회</b></p>` : ''}
+        <p class="notice">자동결제(정기결제)는 없어요. 결제한 리포트는 이 기기에서 계속 볼 수 있어요. <a href="#/refund" style="color:var(--water)">환불 규정</a></p></section>
+      <section class="sec"><div class="sec-head"><span class="no">02</span><h2 class="h2">결제 내역</h2></div>${LS.get('orders', []).map(o => `<div class="prod"><div><b>${esc(o.orderName)}${o.mode === 'test' ? ' <span class="tag s" style="padding:2px 7px">테스트</span>' : ''}</b><small>${new Date(o.approvedAt).toLocaleString('ko-KR')} · ${esc(o.method || '')} · ${esc(o.orderId)}</small></div><div style="flex:none;text-align:right"><b>${won(o.amount)}</b>${o.receiptUrl ? `<br><a class="small" style="color:var(--water)" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">영수증</a>` : ''}</div></div>`).join('') || '<p class="lead small">아직 결제 내역이 없어요.</p>'}</section></div>` + nav('');
+    bindTop('가격');
   }
+
   function library() {
     const list = profiles(), u = LS.get('unl', {});
     $app.innerHTML = top('보관함') + `<div class="page"><div class="cover" style="grid-template-columns:1fr"><div><p class="eyebrow">ARCHIVE</p><h1 class="who" style="margin-top:6px">보관함</h1></div></div>
@@ -904,10 +907,10 @@
   function addFromLink(code) { try { const s = sj(code); if (!mainP()) { addProfile(code, true); toast('오팔을 열었어요'); location.hash = '#/me'; return; } addProfile(code, false, '친구'); toast(`${s.name}님을 케미 맵에 더했어요`); } catch { toast('링크를 읽을 수 없어요'); } location.hash = '#/people'; }
   function doc(kind) {
     const D = {
-      faq: ['자주 묻는 질문', [['사주는 어떻게 계산하나요?', '절기를 기준으로 달을 나누는 만세력으로 여덟 글자를 세워요. 서울의 경도에 맞춰 태어난 시각을 30분 보정하고, 음력과 윤달은 양력으로 바꿔 계산해요.'], ['같은 사주인데 다른 곳과 결과가 달라요', '자시(밤 11시~1시) 처리, 시각 보정, 대운 시작 나이 계산법이 곳마다 달라요. 오팔은 계산 기준을 이 페이지에 공개해요.'], ['태어난 시간을 몰라도 되나요?', '네. 시의 두 글자를 빼고 여섯 글자로 풀어요.'], ['젬은 무엇인가요?', `풀이를 여는 데 쓰는 크레딧이에요. 1개에 ${won(INK_WON)}이고, 묶음으로 채우면 더 가벼워져요. 자동 결제는 없어요.`], ['무료로 볼 수 있는 건요?', '무료 리포트(여덟 글자, 타고난 결, 인생의 계절, 지나온 해), 케미 맵와 궁합 점수, 이번 달 길일 달력, 오늘의 운, 오팔로그, 하루 한 번 Q&A이에요.']]],
-      terms: ['이용약관', [['안내', '정식 오픈 전, 사업자 정보와 함께 이용약관 전문을 작성해 주세요. (서비스 정의, 크레딧 정책, 이용 제한, 면책 조항 등)']]],
-      privacy: ['개인정보처리방침', [['사주 정보', '이름(별명)·생년월일시·성별은 서버로 보내지 않고 이용자의 브라우저에만 저장해요. 브라우저 데이터를 지우면 함께 사라져요.'], ['결제 정보', '결제는 토스페이먼츠(전자결제대행사)가 처리하며, OPAL은 카드번호를 받거나 저장하지 않아요. 주문번호·결제금액·결제수단·승인시각만 결제 확인과 환불 처리를 위해 사용해요.'], ['보관 기간', '전자상거래법에 따라 대금결제 및 재화 공급 기록은 5년, 소비자 불만·분쟁 처리 기록은 3년 보관해요.'], ['문의', '개인정보 보호책임자: (입력) · 이메일: (입력)']]],
-      refund: ['환불 규정', [['젬(크레딧)', '결제 후 7일 이내, 사용하지 않은 젬은 전액 환불돼요. 일부를 사용했다면 남은 젬만큼 환불돼요(구매한 묶음의 1젬 단가 기준).'], ['열어 본 풀이', '풀이는 여는 즉시 제공이 끝나는 디지털 콘텐츠라, 전자상거래법 제17조 제2항에 따라 열람 후에는 청약철회가 제한돼요. 결제 전에 이 내용을 안내하고 동의를 받아요.'], ['30일 이용권', '결제 후 7일 이내이고 다른 달 캘린더를 한 번도 열어 보지 않았다면 전액 환불돼요.'], ['유효기간', '젬은 결제일로부터 1년간 쓸 수 있어요. 자동결제(정기결제)는 없어요.'], ['신청 방법', '고객센터 이메일로 주문번호(결제 내역에서 확인)와 함께 요청해 주세요. 영업일 기준 3일 이내 처리해요.']]]
+      faq: ['자주 묻는 질문', [['사주는 어떻게 계산하나요?', '절기를 기준으로 달을 나누는 만세력으로 여덟 글자를 세워요. 서울의 경도에 맞춰 태어난 시각을 30분 보정하고, 음력과 윤달은 양력으로 바꿔 계산해요.'], ['같은 사주인데 다른 곳과 결과가 달라요', '자시(밤 11시~1시) 처리, 시각 보정, 대운 시작 나이 계산법이 곳마다 달라요. 오팔은 계산 기준을 이 페이지에 공개해요.'], ['태어난 시간을 몰라도 되나요?', '네. 시의 두 글자를 빼고 여섯 글자로 풀어요.'], ['가격은 얼마인가요?', `모든 리포트가 ${won(INK_WON)}이에요. 충전 없이 보고 싶은 리포트만 결제하면 바로 열려요. 자동결제는 없어요.`], ['무료로 볼 수 있는 건요?', '무료 리포트(여덟 글자, 타고난 결, 인생의 계절, 지나온 해), 케미 맵와 궁합 점수, 이번 달 길일 달력, 오늘의 운, 오팔로그, 하루 한 번 Q&A이에요.']]],
+      terms: ['이용약관', [['제1조 목적', '이 약관은 OPAL(이하 서비스)이 제공하는 사주 풀이 디지털 콘텐츠의 이용 조건과 절차, 회사와 이용자의 권리·의무를 정해요.'], ['제2조 서비스 내용', '이용자가 입력한 생년월일·태어난 시간·출생지를 바탕으로, 명리학 계산 규칙에 따라 소프트웨어가 자동으로 만든 풀이 리포트(무료 요약, 풀 리포트, 신년 리포트, 궁합, 택일, 추가 질문 등)를 화면으로 제공해요. 사람이 1:1로 상담하는 서비스가 아니에요.'], ['제3조 서비스의 성격', '풀이는 명리학 해석을 바탕으로 한 참고·오락용 콘텐츠이며, 미래를 확정적으로 예측하거나 결과를 보장하지 않아요. 건강·법률·투자·진로 등 중요한 결정은 반드시 해당 분야 전문가와 상의해 주세요.'], ['제4조 이용 요금과 결제', '무료 요약은 무료로 볼 수 있고, 유료 리포트는 각 화면에 표시된 가격(리포트 1개 2,990원 등)을 결제하면 즉시 열려요. 결제는 전자결제대행사(PG)를 통해 이루어지며 자동결제(정기결제)는 없어요.'], ['제5조 청약철회와 환불', '유료 리포트는 결제 즉시 제공이 끝나는 디지털 콘텐츠라 전자상거래법 제17조 제2항에 따라 결제 후 청약철회가 제한되며, 결제 전에 이를 안내하고 동의를 받아요. 다만 리포트가 열리지 않거나 중복 결제되는 등 제공에 문제가 있으면 전액 환불해요. 자세한 내용은 환불 규정을 따라요.'], ['제6조 미성년자 이용', '만 19세 미만 이용자가 결제하려면 법정대리인(부모님 등)의 동의가 필요해요. 법정대리인의 동의 없이 이루어진 미성년자의 결제는 본인 또는 법정대리인이 취소할 수 있어요.'], ['제7조 이용자의 의무', '다른 사람의 결제수단을 무단으로 쓰거나, 서비스를 비정상적으로 이용하거나, 콘텐츠를 허락 없이 복제·판매해서는 안 돼요. 이를 어기면 이용이 제한될 수 있어요.'], ['제8조 저작권', '서비스의 화면, 문장, 그래프 등 콘텐츠의 저작권은 서비스 운영자에게 있어요. 개인적으로 보거나 공유하는 것은 괜찮지만, 상업적으로 쓰려면 사전 동의가 필요해요.'], ['제9조 데이터 보관', '입력한 사주 정보와 열람 기록은 이용자의 브라우저에 저장돼요. 브라우저 데이터를 지우거나 다른 기기를 쓰면 열람 기록이 보이지 않을 수 있으니, 이 경우 주문번호로 문의해 주세요.'], ['제10조 책임의 제한', '천재지변, 통신 장애 등 운영자가 통제할 수 없는 사유로 서비스를 제공하지 못한 경우에는 책임이 제한돼요. 풀이 내용을 근거로 한 이용자의 판단과 그 결과에 대해서는 책임지지 않아요.'], ['제11조 분쟁 해결', '서비스 이용과 관련한 불만은 고객센터로 접수하면 영업일 기준 3일 이내 답변해요. 해결되지 않으면 한국소비자원, 전자거래분쟁조정위원회 등에 조정을 신청할 수 있어요.'], ['부칙', '이 약관은 2026년 12월 4일부터 적용돼요.']]],
+      privacy: ['개인정보처리방침', [['사주 정보', '이름(별명)·생년월일시·성별은 서버로 보내지 않고 이용자의 브라우저에만 저장해요. 브라우저 데이터를 지우면 함께 사라져요.'], ['결제 정보', '결제는 전자결제대행사(PG)가 처리하며, OPAL은 카드번호를 받거나 저장하지 않아요. 주문번호·결제금액·결제수단·승인시각만 결제 확인과 환불 처리를 위해 사용해요.'], ['보관 기간', '전자상거래법에 따라 대금결제 및 재화 공급 기록은 5년, 소비자 불만·분쟁 처리 기록은 3년 보관해요.'], ['문의', '개인정보 보호책임자: (입력) · 이메일: (입력)']]],
+      refund: ['환불 규정', [['리포트', '리포트는 결제하는 즉시 열리는 디지털 콘텐츠예요. 전자상거래법 제17조 제2항에 따라 결제 후에는 청약철회가 제한되며, 결제 전에 이 내용을 안내하고 동의를 받아요.'], ['전액 환불되는 경우', '결제했는데 리포트가 열리지 않거나, 중복 결제되는 등 서비스 제공에 문제가 있으면 전액 환불해요.'], ['30일 이용권', '결제 후 7일 이내이고 다른 달 캘린더를 한 번도 열어 보지 않았다면 전액 환불돼요.'], ['추가 질문권', '결제 후 7일 이내, 사용하지 않은 질문권은 전액 환불돼요.'], ['자동결제', '자동결제(정기결제)는 없어요.'], ['신청 방법', '고객센터 이메일로 주문번호(결제 내역에서 확인)와 함께 요청해 주세요. 영업일 기준 3일 이내 처리해요.']]]
     }[kind];
     $app.innerHTML = top(D[0]) + `<div class="page"><h1 class="display" style="margin-top:30px;font-size:30px">${D[0]}</h1>${D[1].map(([q, a]) => `<div class="card flat"><p class="h3">${q}</p><p class="lead small" style="margin-top:8px">${a}</p></div>`).join('')}</div>` + nav('');
     bindTop(D[0]);
@@ -928,11 +931,11 @@
     $app.innerHTML = top('관리자') + `<div class="page"><div class="cover" style="grid-template-columns:1fr"><div><p class="eyebrow">ADMIN</p><h1 class="who" style="margin-top:6px">관리자 테스트 도구</h1><p class="lead small">이 기기에서만 적용돼요. 손님 화면에는 영향이 없어요.</p></div></div>
       <section class="sec"><div class="sec-head"><span class="no">01</span><h2 class="h2">보기 모드</h2></div>
         <div class="seg"><button data-v="0" class="${cust ? '' : 'on'}">관리자 (전부 열림)</button><button data-v="1" class="${cust ? 'on' : ''}">손님처럼 보기</button></div>
-        <p class="small mute" style="margin-top:8px">관리자 모드에서는 모든 리포트·궁합·택일·이용권이 젬 없이 열려요. ‘손님처럼 보기’로 바꾸면 무료 화면과 잠금, 결제 흐름을 그대로 볼 수 있어요.</p></section>
+        <p class="small mute" style="margin-top:8px">관리자 모드에서는 모든 리포트·궁합·택일·이용권이 결제 없이 열려요. ‘손님처럼 보기’로 바꾸면 무료 화면과 잠금, 결제 흐름을 그대로 볼 수 있어요.</p></section>
       <section class="sec"><div class="sec-head"><span class="no">02</span><h2 class="h2">결제 테스트</h2></div>
-        <div class="card"><dl class="kv"><dt>결제 모드</dt><dd>${ADMIN.payMode === 'live' ? '실결제 (라이브)' : '테스트 (실제 청구 없음)'}</dd><dt>연동 방식</dt><dd>${ADMIN.clientKeyType}</dd><dt>내 젬</dt><dd>${inkBal()}개</dd></dl></div>
-        <div class="grid2" style="margin-top:12px"><button class="btn line sm" data-ink="10">테스트 젬 +10</button><button class="btn line sm" data-ink="0">젬 0으로</button></div>
-        <a class="btn sm" href="#/checkout/g1" style="margin-top:8px">${won(2990)} 결제창 테스트</a>
+        <div class="card"><dl class="kv"><dt>결제 모드</dt><dd>${ADMIN.payMode === 'live' ? '실결제 (라이브)' : '테스트 (실제 청구 없음)'}</dd><dt>연동 방식</dt><dd>${ADMIN.clientKeyType}</dd><dt>추가 질문권</dt><dd>${LS.get('askc', 0)}회</dd></dl></div>
+        
+        <a class="btn sm" href="#/checkout/rreport" onclick="sessionStorage.setItem('op_ukey','report:admintest')" style="margin-top:8px">${won(2990)} 결제창 테스트</a>
         <p class="small mute" style="margin-top:8px">테스트 모드에서는 결제창에서 끝까지 진행해도 실제로 돈이 나가지 않아요. 내역은 토스페이먼츠 개발자센터에서 볼 수 있어요.</p></section>
       <section class="sec"><div class="sec-head"><span class="no">03</span><h2 class="h2">데이터</h2></div>
         <div class="grid2"><a class="btn line sm" href="${m ? '#/begin/edit' : '#/begin'}">${m ? '내 정보 수정' : '내 오팔 만들기'}</a><button class="btn line sm" data-lock>열어 둔 리포트 잠그기</button></div>
@@ -940,9 +943,9 @@
       <button class="small mute" data-out style="margin-top:24px;text-decoration:underline">관리자 모드 끄기</button></div>` + nav('');
     bindTop('관리자');
     $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { LS.set('adminCustomer', b.dataset.v === '1'); toast(b.dataset.v === '1' ? '손님 화면으로 봐요' : '관리자 모드로 봐요'); admin(); });
-    $app.querySelectorAll('[data-ink]').forEach(b => b.onclick = () => { const n = +b.dataset.ink; if (n) addInk(n, '관리자 테스트 충전'); else addInk(-inkBal(), '관리자 초기화'); admin(); });
+    
     $app.querySelector('[data-lock]').onclick = () => { if (!confirm('이 기기에서 열어 둔 리포트를 모두 잠글까요?')) return; LS.set('unl', {}); LS.set('sub', 0); toast('잠갔어요'); admin(); };
-    $app.querySelector('[data-reset]').onclick = () => { if (!confirm('프로필, 젬, 열어 둔 리포트를 모두 지울까요? 관리자 로그인은 유지돼요.')) return; const tok = LS.get('admin', null); Object.keys(localStorage).filter(k => k.startsWith('op_')).forEach(k => localStorage.removeItem(k)); LS.set('admin', tok); toast('지웠어요'); admin(); };
+    $app.querySelector('[data-reset]').onclick = () => { if (!confirm('프로필, 결제 내역, 열어 둔 리포트를 모두 지울까요? 관리자 로그인은 유지돼요.')) return; const tok = LS.get('admin', null); Object.keys(localStorage).filter(k => k.startsWith('op_')).forEach(k => localStorage.removeItem(k)); LS.set('admin', tok); toast('지웠어요'); admin(); };
     $app.querySelector('[data-out]').onclick = () => { LS.set('admin', null); LS.set('adminCustomer', false); ADMIN = null; toast('관리자 모드를 껐어요'); location.hash = '#/'; };
   }
 
