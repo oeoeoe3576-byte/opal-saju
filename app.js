@@ -379,7 +379,8 @@
   }
   function yearText(s, y) {
     const g = S.yearGZ(y), t = S.tenGod(s.dm, S.ganIdx(g[0])), clash = (S.zhiIdx(g[1]) + 6) % 12 === S.zhiIdx(s.pillars[2][1]);
-    return `${S.YEAR_EVENT[t]}${clash ? ' 또 이 해는 태어난 날과 부딪히는 해라 이사, 이별, 직장 변화 같은 큰 변동이 있었을 가능성이 커요.' : ''}`;
+    const ag = S.AGEGRP(y - s.birthYear + 1), ev = ag === 'teen' ? S.YEAR_EVENT_TEEN : ag === 'senior' ? S.YEAR_EVENT_SENIOR : S.YEAR_EVENT;
+    return `${ev[t]}${clash ? (ag === 'teen' ? ' 또 이 해는 태어난 날과 부딪히는 해라 이사, 전학, 친구 관계 변화 같은 큰 변동이 있었을 가능성이 커요.' : ag === 'senior' ? ' 또 이 해는 태어난 날과 부딪히는 해라 이사, 건강, 가족 일로 큰 변동이 있었을 가능성이 커요.' : ' 또 이 해는 태어난 날과 부딪히는 해라 이사, 이별, 직장 변화 같은 큰 변동이 있었을 가능성이 커요.') : ''}`;
   }
   function pastYears(s, locked) {
     if (s.curIdx < 0) return '<p class="lead">아직 첫 대운이 시작되기 전이에요.</p>';
@@ -523,6 +524,8 @@
     return 't1';
   }
   const YEAR_TEN = { 비견: '나와 비슷한 사람들이 모여드는 해예요. 협업 기회도, 경쟁도 함께 늘어요.', 겁재: '경쟁이 치열해지고 돈이 나가기 쉬운 해예요. 내 몫을 지키는 게 중요해요.', 식신: '꾸준히 만들어 온 것이 결과로 나오는 해예요. 손으로 하는 일, 만드는 일에 힘이 붙어요.', 상관: '아이디어와 말솜씨가 빛나는 해예요. 새로운 시도는 좋지만 윗사람과 부딪히기 쉬워요.', 편재: '큰돈이 오가고 사업 기회가 생기는 해예요. 버는 만큼 쓰기도 쉬워요.', 정재: '월급·고정 수입처럼 안정적인 돈이 탄탄해지는 해예요.', 편관: '책임과 부담이 커지지만 그만큼 성장하는 해예요. 무리하면 지치기 쉬워요.', 정관: '직장·승진·명예처럼 인정받는 일이 생기는 해예요.', 편인: '혼자 공부하고 기획하기 좋은 해예요. 전문성을 쌓으면 나중에 돈이 돼요.', 정인: '도움을 받고 문서·계약·자격증 운이 따르는 해예요.' };
+  const YEAR_TEN_TEEN = { 비견: '스스로 목표를 세우고 독립심이 커지는 해예요. 친구가 많아지고 자기주장도 강해져요.', 겁재: '친구들과 경쟁이 붙는 해예요. 비교에 휘둘리지 말고 내 속도를 지키는 게 중요해요.', 식신: '재능이 드러나고 마음이 편한 해예요. 좋아하는 걸 꾸준히 하면 결과가 나와요.', 상관: '하고 싶은 말과 아이디어가 많아지는 해예요. 선생님이나 부모님과 부딪히지 않게 말을 한 번 다듬으세요.', 편재: '활동 범위가 넓어지고 새로운 경험이 많아지는 해예요.', 정재: '생활 리듬이 안정되고 꾸준히 실력을 쌓기 좋은 해예요.', 편관: '공부와 과제 부담이 커지는 해예요. 잠과 체력을 꼭 챙기세요.', 정관: '시험, 상, 역할처럼 인정받는 일이 생기기 쉬운 해예요.', 편인: '관심사가 바뀌고 진로를 고민하는 해예요. 다양하게 경험해 보세요.', 정인: '공부 운이 좋고 주변의 도움을 많이 받는 해예요.' };
+  const yearTenFor = (s, y, t) => (S.AGEGRP(y - s.birthYear + 1) === 'teen' ? YEAR_TEN_TEEN : YEAR_TEN)[t];
   const MONTH_TEN = { 비견: '내 힘이 세지는 달', 겁재: '경쟁이 붙는 달', 식신: '결과물이 나오는 달', 상관: '아이디어가 터지는 달', 편재: '큰돈이 오가는 달', 정재: '꾸준한 수입이 드는 달', 편관: '압박이 커지는 달', 정관: '인정받는 달', 편인: '혼자 궁리하기 좋은 달', 정인: '도움을 받는 달' };
   const yearWord = v => v >= 70 ? '아주 좋은 해' : v >= 58 ? '좋은 해' : v >= 43 ? '무난한 해' : v >= 32 ? '조심할 해' : '많이 조심할 해';
   const grade = v => v >= 70 ? '아주 좋음' : v >= 58 ? '좋음' : v >= 43 ? '보통' : v >= 32 ? '조심' : '많이 조심';
@@ -539,7 +542,7 @@
     const when = left <= 2 ? `올해는 ${left}달밖에 남지 않았으니` : '올해 남은 기간에는';
     let one = '', why = '', acts = [];
     const timing = better === 'next' ? (y0 >= 58 ? `올해도 좋고 내년은 더 좋아요. ${when} 준비와 작은 시도를 하고, 본격적인 움직임은 내년에 하세요.` : `${when} 준비를 하고, 본격적인 움직임은 내년에 하는 게 유리해요.`) : better === 'now' ? `올해 기운이 내년보다 좋아요. 미루지 말고 ${left <= 2 ? '연말 안에' : '올해 안에'} 시작하세요.` : '올해와 내년의 기운이 비슷해요. 서두르기보다 좋은 달을 골라 움직이면 돼요.';
-    why = `내년(${CY + 1}년)은 ${YEAR_TEN[tenY1]}`;
+    why = `내년(${CY + 1}년)은 ${yearTenFor(s, CY + 1, tenY1)}`;
     if (id === 'm1') {
       one = `${['사람과 함께 버는 일', '내가 만든 것을 파는 일', '사고파는 일(판매·영업)', '회사 안에서 인정받아 올리는 수입', '아는 것을 파는 일(강의·상담·자격증)'][top]}에서 돈이 가장 잘 들어오는 사주예요. ${timing}`;
       acts.push(['혼자보다 팀이나 동업으로 버는 구조가 맞아요. 다만 돈 나누는 기준은 처음부터 글로 남기세요.', '부업, 외주, 글·영상·디자인처럼 내 손으로 만든 결과물을 파는 일을 작게라도 시작해 보세요.', '판매, 영업, 중개처럼 돈이 직접 오가는 일에서 수입이 커져요. 팔 수 있는 것부터 찾아보세요.', '성과급, 승진, 연봉 협상을 노리세요. 맡은 일의 성과를 숫자로 정리해 두면 유리해요.', '자격증, 강의, 상담처럼 지식이 돈이 되는 길을 준비해 보세요.'][top]);
@@ -588,6 +591,11 @@
       if (cur) why += ` 지금은 ${cur.startAge}~${cur.endAge}세의 큰 흐름(대운) 안에 있고, 이 10년의 주제는 ‘${meaning(s, cur)}’이에요.`;
       acts.push(id === 't2' ? '정확한 날짜까지 필요하면 \'택일\'에서 목적별로 좋은 날 다섯 개를 골라 드려요.' : `좋은 기운을 살리려면 ${S.ELI[s.yong].act} 같은 습관을 들여 보세요.`);
     }
+    const AGq = S.AGEGRP(s.age);
+    const TEEN_Q = { m1: ['지금은 큰돈을 버는 것보다 돈을 다루는 습관과 나만의 실력을 쌓을 때예요.', '용돈의 일부를 매달 먼저 떼어 저축하는 습관부터 들이세요.', '좋아하는 일(그림, 글, 영상 등)을 꾸준히 기록해 두면 나중에 그대로 수입원이 돼요.'], m2: ['지금은 투자보다 공부할 때예요. 경제 기사나 책으로 돈의 흐름을 익혀 두면 나중에 큰 힘이 돼요.', '해 보고 싶다면 아주 적은 금액으로 경험만 해 보세요.'], w1: ['진로를 바꾸고 싶다면 서두르기보다 충분히 알아보고 좋은 달에 결정하세요.', '관심 있는 분야를 직접 체험해 보는 활동(동아리, 캠프, 대외활동)이 가장 좋은 판단 기준이 돼요.'], w3: ['지금은 창업보다 작은 프로젝트나 동아리 활동으로 경험을 쌓는 게 좋아요.', '친구들과 작은 결과물을 만들어 보는 경험이 나중에 큰 자산이 돼요.'] };
+    const SENIOR_Q = { m1: ['지금은 크게 벌기보다 가진 것을 지키고, 경험과 솜씨를 나누는 데서 수입과 보람을 찾을 때예요.', '큰돈이 드는 권유나 투자는 가족과 꼭 상의하세요.'], m2: ['큰 투자는 쉬어 가는 게 좋아요. 원금을 지키는 쪽이 마음도 편하고 실속도 커요.', '좋다는 투자 권유일수록 한 번 더 확인하세요.'], w1: ['일을 계속할지 쉴지는 몸과 마음이 편한 쪽이 정답이에요. 좋은 달에 정리하거나 새로 시작하세요.', '오래 해 온 경험을 살릴 수 있는 일을 고르면 보람이 커요.'], w3: ['하고 싶던 일을 작게 시작해 보기 좋아요. 다만 큰돈을 들이는 창업은 피하세요.', '취미를 살린 작은 일부터 해 보세요.'] };
+    const OV = AGq === 'teen' ? TEEN_Q[id] : AGq === 'senior' ? SENIOR_Q[id] : null;
+    if (OV) { one = OV[0]; acts = OV.slice(1); }
     acts.push(`좋은 달 ${mlabel(best)}${tp === 'money' || tp === 'work' ? `(${MONTH_TEN[best.ten]})` : ''}에 시작하거나 움직이고, ${mlabel(worst)}에는 큰 결정을 미루세요.`);
     return `<div class="ans"><p class="ans-1">${one}</p>
       <div class="ans-b"><p class="ans-h">점수로 보면 (${QTOPIC[tp]})</p>${scoreBar(`${CY}년`, y0)}${scoreBar(`${CY + 1}년`, y1)}<p class="ans-n">100점 만점이고 50점이 보통이에요. 60점 이상이면 좋은 편, 40점 아래면 조심하는 편이에요.</p></div>
@@ -611,27 +619,29 @@
       ${s.sinsal.length ? `<h3 class="sub">타고난 별</h3><div class="card">${s.sinsal.map(x => `<p style="margin-bottom:10px;line-height:1.75"><b>${x.name}</b> ${S.SINSAL_DESC[x.name] || x.desc}</p>`).join('')}</div>` : ''}`);
     // 2장 올해와 내년
     c.push(`${core(`${CY}년은 ${yearWord(ys.total)}, ${CY + 1}년은 ${yearWord(yn.total)}예요.`)}
-      <p class="prose">${CY}년은 ${YEAR_TEN[tenY0]}\n${CY + 1}년은 ${YEAR_TEN[tenY1]}</p>
+      <p class="prose">${CY}년은 ${yearTenFor(s, CY, tenY0)}\n${CY + 1}년은 ${yearTenFor(s, CY + 1, tenY1)}</p>
       <div class="card"><p class="cap2">${CY + 1}년 분야별 점수</p>${[['전체', 'total'], ['돈', 'money'], ['사랑', 'love'], ['일', 'work'], ['사람', 'people']].map(([l, k]) => scoreBar(l, yn[k])).join('')}<p class="ans-n">100점 만점, 50점이 보통이에요.</p></div>
       <div class="card"><p class="cap2">다가올 열두 달</p>${bars('total')}<p class="lead small" style="margin-top:10px">가장 좋은 달 <b>${by('total')[0].y}년 ${by('total')[0].m}월</b> · 조심할 달 <b>${by('total')[11].y}년 ${by('total')[11].m}월</b></p></div>`);
     // 3장 돈
+    const AG = S.AGEGRP(s.age);
     const peakD = s.daeun.slice().sort((a, b) => b.money - a.money)[0], jae = s.groupCount[2], g = s.groupCount, top = groupTop(s)[0][1];
     const lk = []; if (g[0] >= 3) lk.push('people'); if (g[1] >= 3) lk.push('mood'); if (!jae) lk.push('loose'); if (g[4] >= 3) lk.push('study'); if (g[3] >= 3) lk.push('face'); if (!lk.length) lk.push('none');
     const my3 = [CY, CY + 1, CY + 2].map(y => [y, s.ys(y).money]), mm = by('money').slice(0, 3);
     c.push(`${core(`돈이 가장 크게 들어오는 때는 ${s.moneyPeak.year}년, ${s.moneyPeak.age}세 무렵이에요.`)}
-      <h3 class="sub">나는 이렇게 돈을 벌어요</h3><p class="prose">${S.MONEY_STYLE[top]} ${jae >= 3 ? '돈 기운이 많은 사주라 돈 냄새를 잘 맡지만, 욕심이 커질 때 한 번 멈추는 게 중요해요.' : !jae ? '돈 기운이 직접 드러나지 않은 사주라, 돈을 쫓기보다 실력과 이름을 쌓을 때 돈이 따라와요.' : '돈 기운이 알맞게 있어서 꾸준히 모으면 큰돈은 좋은 시기에 들어와요.'}</p>
-      <h3 class="sub">돈이 들어오는 시기</h3><p class="prose">인생 전체로 보면 ${peakD.startAge}~${peakD.endAge}세(${peakD.startYear}~${peakD.endYear}년)의 10년이 돈이 가장 넉넉한 시기예요. 가까운 3년은 ${my3.map(([y, v]) => `${y}년 ${yearWord(v)}`).join(', ')}예요. 앞으로 열두 달 중 돈 기운이 강한 달은 ${mm.map(x => `${x.y}년 ${x.m}월`).join(', ')}이라, 계약이나 연봉 협상, 새로운 수입을 만드는 일은 이때 잡으세요.</p>
+      <h3 class="sub">${AG === 'teen' ? '나의 돈 감각' : '나는 이렇게 돈을 벌어요'}</h3><p class="prose">${(AG === 'teen' ? S.MONEY_TEEN : AG === 'senior' ? S.MONEY_SENIOR : S.MONEY_STYLE)[top]} ${jae >= 3 ? '돈 기운이 많은 사주라 돈 냄새를 잘 맡지만, 욕심이 커질 때 한 번 멈추는 게 중요해요.' : !jae ? '돈 기운이 직접 드러나지 않은 사주라, 돈을 쫓기보다 실력과 이름을 쌓을 때 돈이 따라와요.' : '돈 기운이 알맞게 있어서 꾸준히 모으면 큰돈은 좋은 시기에 들어와요.'}</p>
+      <h3 class="sub">돈이 들어오는 시기</h3><p class="prose">인생 전체로 보면 ${peakD.startAge}~${peakD.endAge}세(${peakD.startYear}~${peakD.endYear}년)의 10년이 돈이 가장 넉넉한 시기예요. 가까운 3년은 ${my3.map(([y, v]) => `${y}년 ${yearWord(v)}`).join(', ')}예요. 앞으로 열두 달 중 돈 기운이 강한 달은 ${mm.map(x => `${x.y}년 ${x.m}월`).join(', ')}이라, ${AG === 'teen' ? '용돈을 모으기 시작하거나 아르바이트를 시작하는 일' : AG === 'senior' ? '재산 정리나 큰 지출 계획' : '계약이나 연봉 협상, 새로운 수입을 만드는 일'}은 이때 잡으세요.</p>
       <div class="card">${my3.map(([y, v]) => scoreBar(`${y}년`, v)).join('')}</div>
       <h3 class="sub">돈이 새는 곳</h3>${lk.map(k => `<div class="yrow"><p class="yrow-h">${S.LEAK_TXT[k][0]}</p><p>${S.LEAK_TXT[k][1]}</p></div>`).join('')}
-      <h3 class="sub">돈을 모으는 법</h3><ol class="tips"><li>${s.strong ? '힘이 센 사주라 직접 벌어서 불리는 쪽이 맞아요. 부업이나 투자도 내가 잘 아는 분야에서만 하세요.' : '힘이 약한 편이라 크게 벌이기보다 지키는 쪽이 유리해요. 원금이 보장되는 저축부터 탄탄히 하세요.'}</li><li>돈 기운이 강한 ${mm[0].y}년 ${mm[0].m}월에 새 통장이나 적금을 시작하면 좋아요.</li><li>${lk[0] === 'none' ? '새는 돈이 적은 사주라, 월급날 바로 저축으로 빼 두는 구조만 만들면 돈이 빠르게 모여요.' : `${S.LEAK_TXT[lk[0]][0]}만 막아도 1년에 모이는 돈이 눈에 띄게 달라져요.`}</li></ol>`);
+      <h3 class="sub">돈을 모으는 법</h3><ol class="tips"><li>${AG === 'teen' ? '용돈을 받으면 쓰기 전에 일부를 먼저 떼어 두는 습관부터 들이세요. 금액보다 습관이 중요해요.' : AG === 'senior' ? '새로 벌이기보다 지금 가진 재산을 지키는 쪽이 유리해요. 큰돈이 드는 투자 권유는 가족과 꼭 상의하세요.' : s.strong ? '힘이 센 사주라 직접 벌어서 불리는 쪽이 맞아요. 부업이나 투자도 내가 잘 아는 분야에서만 하세요.' : '힘이 약한 편이라 크게 벌이기보다 지키는 쪽이 유리해요. 원금이 보장되는 저축부터 탄탄히 하세요.'}</li><li>돈 기운이 강한 ${mm[0].y}년 ${mm[0].m}월에 ${AG === 'teen' ? '저금통이나 내 통장을 새로 만들면' : '새 통장이나 적금을 시작하면'} 좋아요.</li><li>${lk[0] === 'none' ? '새는 돈이 적은 사주라, 월급날 바로 저축으로 빼 두는 구조만 만들면 돈이 빠르게 모여요.' : `${S.LEAK_TXT[lk[0]][0]}만 막아도 1년에 모이는 돈이 눈에 띄게 달라져요.`}</li></ol>`);
     // 4장 일
     const jobs = [...new Set(groupTop(s).slice(0, 2).flatMap(([, gi]) => S.CAREER[gi]))].slice(0, 6), wy = []; for (let y = CY; y < CY + 5; y++) wy.push([y, s.ys(y).work, S.tenGod(s.dm, S.ganIdx(S.yearGZ(y)[0]))]);
     const bestW = wy.slice().sort((a, b) => b[1] - a[1])[0];
-    c.push(`${core(`잘 맞는 일은 ${jobs.slice(0, 3).join(', ')} 쪽이에요.`)}
-      <h3 class="sub">나는 이렇게 일해요</h3><p class="prose">${S.WORK_STYLE[top]} ${g[3] >= 2 ? '사주에 일과 책임의 기운이 충분해서 조직 안에서 직함과 권한이 생길 때 크게 자라요. 회사를 옮기더라도 체계가 잡힌 곳이 맞아요.' : '사주에 틀과 규칙의 기운이 적어서 정해진 틀보다 내 방식이 통하는 곳에서 빛나요. 독립형, 전문가형 일이 잘 맞아요.'}</p>
+    const yearTip = (y, t) => { const a = S.AGEGRP(y - s.birthYear + 1); return a === 'teen' ? `${S.STUDY_YEAR[t]}예요. ${S.STUDY_TIP[t]}` : a === 'senior' ? `${S.SENIOR_YEAR[t]}예요. ${S.SENIOR_TIP[t]}` : `${S.WORK_YEAR[t]}예요. ${WORK_TIP[t]}`; };
+    c.push(`${core(`잘 맞는 ${AG === 'teen' ? '진로' : '일'}는 ${jobs.slice(0, 3).join(', ')} 쪽이에요.`)}
+      <h3 class="sub">${AG === 'teen' ? '나는 이렇게 공부하고 일해요' : '나는 이렇게 일해요'}</h3><p class="prose">${S.WORK_STYLE[top]} ${AG === 'teen' ? (g[3] >= 2 ? '학교나 단체처럼 규칙과 체계가 있는 곳에서 인정받으며 크는 편이에요. 맡은 역할을 끝까지 해내는 경험이 큰 힘이 돼요.' : '정해진 틀보다 내 방식대로 해 볼 수 있는 활동에서 빛나요. 동아리, 프로젝트처럼 직접 만들어 가는 경험을 많이 해 보세요.') : g[3] >= 2 ? '사주에 일과 책임의 기운이 충분해서 조직 안에서 직함과 권한이 생길 때 크게 자라요. 회사를 옮기더라도 체계가 잡힌 곳이 맞아요.' : '사주에 틀과 규칙의 기운이 적어서 정해진 틀보다 내 방식이 통하는 곳에서 빛나요. 독립형, 전문가형 일이 잘 맞아요.'}</p>
       <div class="tags" style="margin-top:12px">${jobs.map(j => `<span class="tag">${j}</span>`).join('')}</div>
-      <h3 class="sub">앞으로 5년</h3>${wy.map(([y, v, t]) => `<div class="yrow ${v >= 60 ? 'g' : v <= 40 ? 'b' : ''}"><p class="yrow-h">${y}년 <span>${v >= 60 ? '움직일 해' : v <= 40 ? '지킬 해' : '유지할 해'} ${v}점</span></p><p>${S.WORK_YEAR[t]}예요. ${WORK_TIP[t]}${v <= 40 ? ' 다만 큰 변화는 다음 해로 미루는 게 안전해요.' : ''}</p></div>`).join('')}
-      <p class="prose" style="margin-top:12px">5년 중 일 운이 가장 좋은 해는 <b>${bestW[0]}년</b>이에요. 큰 결정은 이 해에 맞춰 준비해 두세요.</p>`);
+      <h3 class="sub">앞으로 5년</h3>${wy.map(([y, v, t]) => `<div class="yrow ${v >= 60 ? 'g' : v <= 40 ? 'b' : ''}"><p class="yrow-h">${y}년 <span>${v >= 60 ? '움직일 해' : v <= 40 ? '지킬 해' : '유지할 해'} ${v}점</span></p><p>${yearTip(y, t)}${v <= 40 ? ' 다만 큰 변화는 다음 해로 미루는 게 안전해요.' : ''}</p></div>`).join('')}
+      <p class="prose" style="margin-top:12px">5년 중 ${AG === 'teen' ? '공부와 진로' : '일'} 운이 가장 좋은 해는 <b>${bestW[0]}년</b>이에요. ${AG === 'teen' ? '중요한 시험이나 진로 결정은 이 해에 맞춰 준비해 두세요.' : '큰 결정은 이 해에 맞춰 준비해 두세요.'}</p>`);
     // 5장 사랑
     const sp = s.cols[2].zhi.ten, lm = by('love'), ly3 = [CY, CY + 1, CY + 2].map(y => [y, s.ys(y).love]);
     c.push(`${core(`인연이 가까운 달은 ${lm[0].y}년 ${lm[0].m}월과 ${lm[1].y}년 ${lm[1].m}월이에요.`)}
