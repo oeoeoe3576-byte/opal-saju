@@ -37,10 +37,12 @@
     const r = await fetch('/api/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paymentKey, orderId, amount }) });
     const o = await r.json();
     if (!r.ok || !o.ok) return fail(o.message, o.code);
-    // 지급: 젬 또는 이용권
-    if (o.product.gems) {
-      LS.set('ink', LS.get('ink', 0) + o.product.gems);
-      const l = LS.get('ledger', []); l.unshift({ at: Date.now(), n: o.product.gems, why: `충전 ${won(o.amount)}` }); LS.set('ledger', l.slice(0, 50));
+    // 지급: 결제한 리포트 열기 또는 이용권
+    if (o.product.unlock) {
+      const k = q.get('k') || sessionStorage.getItem('op_ukey');
+      if (k === 'askc') LS.set('askc', LS.get('askc', 0) + 1);
+      else if (k) { const u = LS.get('unl', {}); u[k] = Date.now(); LS.set('unl', u); }
+      sessionStorage.removeItem('op_ukey');
     }
     if (o.product.passDays) LS.set('sub', Math.max(Date.now(), LS.get('sub', 0)) + o.product.passDays * 864e5);
     const rec = { orderId: o.orderId, orderName: o.orderName, amount: o.amount, method: o.method, approvedAt: o.approvedAt, receiptUrl: o.receiptUrl, paymentKey, mode: o.mode, productId: o.productId };
