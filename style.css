@@ -231,7 +231,7 @@ textarea.field{min-height:90px;resize:vertical;line-height:1.7}
 .chips{display:flex;gap:6px;overflow-x:auto;position:sticky;top:64px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);z-index:20;scrollbar-width:none;margin:12px -18px 0;padding:10px 18px}
 .chips a{flex:none;padding:8px 13px;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--sub)}
 
-.lockbox{position:relative;margin-top:14px;border-radius:14px;overflow:hidden}.lockbox .blur{filter:blur(6px);opacity:.75;pointer-events:none}.lockcta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 20px;border:0;border-radius:999px;background:var(--text);color:var(--bg);font:inherit;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap}.lockcta b{font-size:14.5px}.lockcta small{font-size:11.5px;opacity:.75}
+.lockbox{position:relative;margin-top:14px;border-radius:14px;overflow:hidden}.lockbox .blur{filter:blur(6px);opacity:.75;pointer-events:none}.lockcta{position:absolute;left:50%;top:min(50%,90px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 20px;border:0;border-radius:999px;background:var(--text);color:var(--bg);font:inherit;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap}.lockcta b{font-size:14.5px}.lockcta small{font-size:11.5px;opacity:.75}
 .opts.places{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.opts.places .opt{padding:12px 4px;font-size:15px;text-align:center;justify-content:center;display:flex;align-items:center}
 
 /* 통계 카드 */
@@ -284,3 +284,18 @@ details.pro summary{cursor:pointer;font-weight:700;color:var(--mute)}
 details.pro p{margin-top:10px;line-height:1.7}
 .kv dt{color:var(--text)!important;font-weight:700}.kv dd{color:var(--sub)!important;font-size:15.5px;line-height:1.7}
 .elrow b,.elrow em{font-size:14px}
+
+.lockbox{min-height:150px}
+.full-head{margin:44px 0 8px;padding:22px 20px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.split{height:14px;border-radius:99px;background:var(--line);overflow:hidden}.split i{display:block;height:100%;border-radius:99px}
+.split-l{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:8px}
+.hb div{display:grid;grid-template-columns:70px 1fr 42px;align-items:center;gap:10px;font-size:14px;padding:4px 0;color:var(--sub)}
+.hb i{display:block;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.hb em{display:block;height:100%;border-radius:99px;background:var(--mute)}
+.hb .me{color:var(--text);font-weight:800}.hb .me em{background:var(--fire)}.hb b{text-align:right}
+.radar{display:block;width:100%;max-width:300px;margin:0 auto}
+.stat-big{font-size:24px}
+.stat-p{font-size:15.5px;line-height:1.8}
+.yrow{padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-top:10px;font-size:15.5px;line-height:1.75;color:var(--sub)}
+.yrow-h{font-weight:800;color:var(--text);margin-bottom:4px}.yrow-h span{font-weight:600;font-size:13px;margin-left:6px;color:var(--mute)}
+.yrow.g .yrow-h span{color:var(--wood)}.yrow.b .yrow-h span{color:var(--fire)}
+#dt .lockbox{margin-top:0}
