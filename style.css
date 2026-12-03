@@ -299,3 +299,4 @@ details.pro p{margin-top:10px;line-height:1.7}
 .yrow-h{font-weight:800;color:var(--text);margin-bottom:4px}.yrow-h span{font-weight:600;font-size:13px;margin-left:6px;color:var(--mute)}
 .yrow.g .yrow-h span{color:var(--wood)}.yrow.b .yrow-h span{color:var(--fire)}
 #dt .lockbox{margin-top:0}
+.tips{padding-left:20px;font-size:16px;line-height:1.8;color:var(--sub)}.tips li{margin-bottom:8px}
