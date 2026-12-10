@@ -5,104 +5,131 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>인절미 | 절기로 읽는 내 사주 (시안)</title>
-<meta name="description" content="태어난 절기와 출생지 시각으로 읽는 내 사주. 무료 명식, 내 절기, 계산기.">
-<meta name="theme-color" content="#fbf6ec">
+<meta name="description" content="태어난 날과 태어난 곳의 시각으로 읽는 내 사주. 무료 사주 여덟 글자, 내 절기, 계산기.">
+<meta name="theme-color" content="#fff6e3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf6ec;--card:#fffdf8;--ink:#2b2118;--sub:#7a6a58;--line:#eadfca;--bean:#8a5a2b;--bean2:#b98550;--green:#6e8b5b;--green2:#e6eedc;--wood:#5c9a5a;--fire:#d4584a;--earth:#c49a3c;--metal:#9a9a9a;--water:#4a7cb8}
+:root{--bg:#fff6e3;--card:#fffdf7;--ink:#4a3322;--sub:#8c7560;--line:#f0dfbd;--bean:#b07a3a;--bean-d:#8a5a2b;--pink:#ffd9cc;--pink-d:#ee8f78;--green:#7fae68;--green-bg:#e9f3dc;--gold:#f6c25f;--wood:#6fae5e;--fire:#ee7a5a;--earth:#d9a63f;--metal:#9aa3ad;--water:#5aa5dd}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;line-height:1.65;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
 a{color:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:0 18px}
-.draft{background:#2b2118;color:#fbf6ec;font-size:12.5px;text-align:center;padding:7px 10px}
-header.top{position:sticky;top:0;z-index:5;background:rgba(251,246,236,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
-.logo{font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none}
-.logo b{color:var(--bean)}
-nav a{font-size:14px;margin-left:14px;text-decoration:none;color:var(--sub)}
-nav a:hover{color:var(--ink)}
-section{padding:34px 0}
-h1{font-size:30px;line-height:1.3;margin:0 0 10px;letter-spacing:-.03em}
-h2{font-size:21px;margin:0 0 6px;letter-spacing:-.02em}
-h3{font-size:16px;margin:0 0 6px}
-p.lead{color:var(--sub);margin:0 0 18px;font-size:15.5px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
-.today{display:flex;gap:14px;align-items:center;background:var(--green2);border-color:#d3e0c4}
-.today .big{font-size:34px;font-weight:800;color:var(--green);min-width:86px;text-align:center;line-height:1.1}
-.today small{display:block;color:var(--sub);font-size:12.5px;font-weight:400}
-label{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
-input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+.jua,h1,h2,h3,.logo,.big{font-family:Jua,Pretendard,'Malgun Gothic',sans-serif;font-weight:400}
+.draft{background:var(--bean-d);color:#fff6e3;font-size:12.5px;text-align:center;padding:7px 10px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(255,246,227,.94);backdrop-filter:blur(8px);border-bottom:2px dashed var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font-size:23px;text-decoration:none;display:flex;align-items:center;gap:6px;color:var(--bean-d)}
+.logo img{width:34px;height:34px}
+nav a{font-size:14px;margin-left:12px;text-decoration:none;color:var(--sub);padding:5px 10px;border-radius:14px}
+nav a:hover{background:var(--pink);color:var(--ink)}
+section{padding:26px 0}
+h1{font-size:34px;line-height:1.28;margin:0 0 10px;color:var(--ink)}
+h1 em{font-style:normal;color:var(--pink-d)}
+h2{font-size:25px;margin:0 0 4px}
+h3{font-size:18px;margin:0 0 6px}
+p.lead{color:var(--sub);margin:0 0 16px;font-size:15.5px}
+.hero{display:flex;align-items:center;gap:6px;padding-top:22px}
+.hero .txt{flex:1}
+.hero img.mas{width:170px;height:170px;flex:0 0 auto;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(2deg)}}
+.cta{display:inline-block;background:var(--bean);color:#fff;text-decoration:none;padding:13px 24px;border-radius:30px;font-family:Jua,sans-serif;font-size:18px;box-shadow:0 4px 0 var(--bean-d)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bean-d)}
+.banner{width:100%;border-radius:26px;display:block;border:3px solid #fff;box-shadow:0 6px 18px rgba(176,122,58,.18)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;margin:14px 0}
+.today{display:flex;gap:14px;align-items:center;background:var(--green-bg);border-color:#d6e8c4}
+.today .big{font-size:36px;color:var(--green);min-width:92px;text-align:center;line-height:1.1}
+.today small{display:block;color:var(--sub);font-size:13px}
+.say{position:relative;display:flex;gap:10px;align-items:flex-start;margin:6px 0 12px}
+.say img{width:64px;height:64px;flex:0 0 auto}
+.say .bub{background:#fff;border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:14.5px}
+label{display:block;font-size:13.5px;color:var(--sub);margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg label{margin:0;flex:1;min-width:70px}
 .seg input{display:none}
-.seg span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14.5px;cursor:pointer;color:var(--sub)}
-.seg input:checked+span{background:var(--bean);border-color:var(--bean);color:#fff}
-.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--sub)}
+.seg span{display:block;text-align:center;padding:11px 6px;border:2px solid var(--line);border-radius:16px;background:#fff;font-size:14.5px;cursor:pointer;color:var(--sub)}
+.seg input:checked+span{background:var(--pink);border-color:var(--pink-d);color:var(--ink);font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--sub)}
 .chk input{width:auto}
-button.main{width:100%;margin-top:18px;padding:15px;border:0;border-radius:14px;background:var(--bean);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
-button.main:hover{background:#744a22}
-button.ghost{padding:9px 14px;border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+button.main{width:100%;margin-top:20px;padding:15px;border:0;border-radius:30px;background:var(--bean);color:#fff;font-family:Jua,sans-serif;font-size:19px;cursor:pointer;box-shadow:0 4px 0 var(--bean-d)}
+button.main:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bean-d)}
+button.ghost{padding:10px 16px;border:2px solid var(--line);background:#fff;border-radius:16px;font:inherit;font-size:14px;cursor:pointer}
 .hint{font-size:12.5px;color:var(--sub);margin-top:6px}
-.err{color:#b3392b;font-size:14px;margin-top:10px}
+.err{color:#c4452f;font-size:14px;margin-top:10px}
 #result{display:none}
 .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
-.pil{border:1px solid var(--line);border-radius:14px;padding:10px 4px;background:#fff}
+.pil{border:2px solid var(--line);border-radius:18px;padding:10px 4px;background:#fff}
 .pil .l{font-size:12px;color:var(--sub)}
-.pil .ch{font-size:28px;font-weight:700;line-height:1.2}
+.pil .ch{font-family:'Noto Serif KR','Batang',serif;font-size:28px;font-weight:700;line-height:1.25}
 .pil .k{font-size:12px;color:var(--sub)}
-.pil .t{font-size:11.5px;margin-top:2px;color:var(--bean)}
-.pil.me{border-color:var(--bean);box-shadow:0 0 0 2px #f0e0c8}
+.pil .t{font-size:11.5px;color:var(--bean)}
+.pil.me{border-color:var(--pink-d);background:#fff4ef}
 .el0{color:var(--wood)}.el1{color:var(--fire)}.el2{color:var(--earth)}.el3{color:var(--metal)}.el4{color:var(--water)}
-.bars .b{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}
-.bars .n{width:34px}.bars .tr{flex:1;height:12px;background:#f1e8d6;border-radius:8px;overflow:hidden}
-.bars .f{height:100%;border-radius:8px}.bars .v{width:40px;text-align:right;color:var(--sub);font-size:13px}
+.bars .b{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.bars img{width:36px;height:44px;object-fit:contain;object-position:center 60%}
+.bars .tr{flex:1;height:14px;background:#f6ebd0;border-radius:10px;overflow:hidden}
+.bars .f{height:100%;border-radius:10px}.bars .v{width:40px;text-align:right;color:var(--sub);font-size:13px}
 .bg0{background:var(--wood)}.bg1{background:var(--fire)}.bg2{background:var(--earth)}.bg3{background:var(--metal)}.bg4{background:var(--water)}
-.proof{background:#f6efe0;border-style:dashed}
+.proof{background:#fff8e8;border-style:dashed}
 .proof dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .proof dt{color:var(--sub)}.proof dd{margin:0;font-weight:600}
 .timeline{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.tl{min-width:84px;text-align:center;border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 6px;font-size:13px}
-.tl b{display:block;font-size:19px}
-.tl.now{border-color:var(--green);background:var(--green2)}
+.tl{min-width:86px;text-align:center;border:2px solid var(--line);border-radius:18px;background:#fff;padding:10px 6px;font-size:13px}
+.tl b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:20px}
+.tl.now{border-color:var(--green);background:var(--green-bg)}
 .lock{position:relative;overflow:hidden}
 .lock .blur{filter:blur(6px);user-select:none;color:var(--sub)}
-.lock .over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(255,253,248,.55);text-align:center;font-weight:700}
-.prods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.prod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.prod .p{color:var(--bean);font-weight:800;margin-top:6px}
-.prod .tag{display:inline-block;font-size:11px;background:var(--green2);color:var(--green);border-radius:20px;padding:1px 8px;margin-bottom:6px}
-.prod small{color:var(--sub);display:block}
+.lock .over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(255,253,247,.6);text-align:center;font-family:Jua,sans-serif;font-size:17px}
+.prods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prod{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:15px}
+.prod:nth-child(3n+1){background:#fff3ec}.prod:nth-child(3n+2){background:#f1f7e6}.prod:nth-child(3n){background:#fff8df}
+.prod .p{color:var(--bean-d);font-family:Jua,sans-serif;font-size:19px;margin-top:6px}
+.prod .tag{display:inline-block;font-size:11.5px;background:#fff;color:var(--bean);border:1.5px solid var(--line);border-radius:20px;padding:0 9px;margin-bottom:6px}
+.prod small{color:var(--sub);display:block;line-height:1.5}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.tabs button{padding:8px 13px;border:1px solid var(--line);background:#fff;border-radius:20px;font:inherit;font-size:14px;cursor:pointer;color:var(--sub)}
-.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button{padding:9px 15px;border:2px solid var(--line);background:#fff;border-radius:22px;font:inherit;font-size:14px;cursor:pointer;color:var(--sub)}
+.tabs button.on{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:700}
 .pane{display:none}.pane.on{display:block}
 table.jq{width:100%;border-collapse:collapse;font-size:14px}
-table.jq td,table.jq th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.jq td,table.jq th{padding:8px 6px;border-bottom:1.5px dashed var(--line);text-align:left}
 table.jq th{color:var(--sub);font-weight:500;font-size:12.5px}
-.res{margin-top:12px;padding:12px;background:#f6efe0;border-radius:12px;font-size:15px}
-footer{border-top:1px solid var(--line);padding:26px 0 60px;color:var(--sub);font-size:12.5px}
+.res{margin-top:12px;padding:14px;background:#fff8e8;border-radius:16px;font-size:15px}
+footer{border-top:2px dashed var(--line);padding:26px 0 60px;color:var(--sub);font-size:12.5px;text-align:center}
+footer img{width:70px}
 footer b{color:var(--ink)}
-@media(max-width:520px){h1{font-size:25px}.prods{grid-template-columns:1fr}.today .big{font-size:28px;min-width:70px}}
+@media(max-width:520px){h1{font-size:28px}.prods{grid-template-columns:1fr}.hero img.mas{width:118px;height:118px}.today .big{font-size:29px;min-width:72px}}
 </style>
 </head>
 <body>
 <div class="draft">1차 시안입니다. 결제와 일부 풀이는 연결 전이고, 내용과 가격은 바뀝니다.</div>
 <header class="top"><div class="wrap">
-<a class="logo" href="#top">인<b>절</b>미</a>
-<nav><a href="#my">내 절기</a><a href="#products">풀이</a><a href="#tools">계산기</a></nav>
+<a class="logo" href="#top"><img src="mascot.webp" alt="">인절미</a>
+<nav><a href="#my">내 사주</a><a href="#products">풀이</a><a href="#tools">계산기</a></nav>
 </div></header>
 
 <main class="wrap" id="top">
-<section style="padding-bottom:10px">
-<h1>사람에게도<br>절기가 있습니다.</h1>
-<p class="lead">태어난 날과 태어난 곳의 시각으로 내 사주를 읽고, 지금 내가 지나는 절기를 알려 드려요.</p>
-<div class="card today" id="today"><div class="big">-</div><div>불러오는 중</div></div>
+<section class="hero">
+<div class="txt">
+<h1>내 사주,<br><em>절기</em>로 쫀득하게<br>읽어 드려요</h1>
+<p class="lead">태어난 날과 태어난 곳의 시각으로 계산하고, 왜 그렇게 읽었는지도 보여 드려요.</p>
+<a class="cta" href="#my">내 사주 보기</a>
+</div>
+<img class="mas" src="mascot.webp" alt="인절미 캐릭터">
 </section>
 
-<section id="my" style="padding-top:10px">
-<h2>내 절기 보기</h2>
-<p class="lead">무료로 사주 여덟 글자와 내가 태어난 절기, 큰 흐름까지 볼 수 있어요.</p>
+<img class="banner" src="hero.webp" alt="사계절 길을 걷는 인절미">
+
+<div class="card today" id="today"><div class="big">-</div><div>불러오는 중</div></div>
+
+<section id="my">
+<h2>내 사주 보기</h2>
+<p class="lead">무료로 사주 여덟 글자, 오행, 내가 태어난 절기와 큰 흐름까지 볼 수 있어요.</p>
 <form class="card" id="f" autocomplete="off">
+<div class="say"><img src="mascot.webp" alt=""><div class="bub">태어난 곳을 알려 주면 시각을 더 꼼꼼하게 맞춰 볼게요!</div></div>
 <label>달력</label>
 <div class="seg">
 <label><input type="radio" name="cal" value="solar" checked><span>양력</span></label>
@@ -117,23 +144,24 @@ footer b{color:var(--ink)}
 </div>
 <div class="chk"><input type="checkbox" id="tu"><label for="tu" style="margin:0;color:inherit;font-size:14px">태어난 시각을 모릅니다</label></div>
 <div class="hint">태어난 곳의 경도로 시각을 보정해요. 모르면 '해외·모름'을 고르면 서울 기준으로 계산합니다.</div>
-<label>성별 <span style="color:var(--sub)">(대운 순서 계산에 사용)</span></label>
+<label>성별 <span>(대운 순서 계산에 사용)</span></label>
 <div class="seg">
 <label><input type="radio" name="g" value="F" checked><span>여성</span></label>
 <label><input type="radio" name="g" value="M"><span>남성</span></label>
 </div>
-<button class="main" type="submit">내 절기 보기</button>
+<button class="main" type="submit">내 사주 보기</button>
 <div class="err" id="err"></div>
 </form>
 
 <div id="result">
-<div class="card"><h3>사주 여덟 글자</h3>
+<div class="say"><img src="mascot.webp" alt=""><div class="bub" id="sayres">내 사주를 읽어 봤어요!</div></div>
+<div class="card"><h3>내 사주 여덟 글자</h3>
 <div class="pillars" id="pillars"></div>
 <div class="hint" id="pnote"></div></div>
 
-<div class="card proof" id="proof"></div>
+<div class="card"><h3 id="dmTitle"></h3><p id="dmBody" style="margin:6px 0"></p><p id="dmHeal" style="margin:0;color:var(--green);font-weight:700"></p></div>
 
-<div class="card"><h3 id="dmTitle"></h3><p id="dmBody" style="margin:6px 0"></p><p id="dmHeal" style="margin:0;color:var(--green);font-weight:600"></p></div>
+<div class="card proof" id="proof"></div>
 
 <div class="card"><h3>내가 태어난 절기</h3><div id="myJie"></div></div>
 
@@ -145,7 +173,7 @@ footer b{color:var(--ink)}
 <div class="timeline" id="tl"></div></div>
 
 <div class="card lock"><div class="blur"><h3>내 사주의 강약, 격국, 필요한 기운</h3><p>풀이 본문은 결제 후에 열립니다. 이 자리에는 내 사주의 강한 점과 부족한 점, 지금 필요한 기운이 정리돼요. 이 자리에는 내 사주의 강한 점과 부족한 점이 들어갑니다.</p></div>
-<div class="over"><div>나머지 풀이는 유료 리포트에서 볼 수 있어요</div><a href="#products" style="font-size:14px;color:var(--bean);margin-top:6px">풀이 상품 보기</a></div></div>
+<div class="over"><div>나머지 풀이는 유료 리포트에서 볼 수 있어요</div><a href="#products" style="font-size:14px;color:var(--bean-d);margin-top:6px">풀이 상품 보기</a></div></div>
 </div>
 </section>
 
@@ -189,6 +217,7 @@ footer b{color:var(--ink)}
 </main>
 
 <footer><div class="wrap">
+<img src="mascot.webp" alt="">
 <p><b>인절미</b> 절기로 읽는 내 사주</p>
 <p>상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터는 사업자 등록 후 이곳에 표시합니다. (시안)</p>
 <p>이용약관 · 개인정보처리방침 · 환불 안내(준비 중)</p>
@@ -203,6 +232,7 @@ footer b{color:var(--ink)}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const JN={'立春':'입춘','LI_CHUN':'입춘','雨水':'우수','YU_SHUI':'우수','惊蛰':'경칩','驚蟄':'경칩','JING_ZHE':'경칩','春分':'춘분','清明':'청명','谷雨':'곡우','穀雨':'곡우','立夏':'입하','小满':'소만','小滿':'소만','芒种':'망종','芒種':'망종','夏至':'하지','小暑':'소서','大暑':'대서','立秋':'입추','处暑':'처서','處暑':'처서','白露':'백로','秋分':'추분','寒露':'한로','霜降':'상강','立冬':'입동','小雪':'소설','大雪':'대설','DA_XUE':'대설','冬至':'동지','DONG_ZHI':'동지','小寒':'소한','XIAO_HAN':'소한','大寒':'대한','DA_HAN':'대한'};
 const ORDER=['小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'];
+const EL_IMG=['wood','fire','earth','metal','water'];
 const jn=n=>JN[n]||n;
 const pad=n=>String(n).padStart(2,'0');
 // 절기표 시각은 베이징(UTC+8) 기준이라 한국 시각으로 1시간 더함
@@ -210,22 +240,19 @@ function kst(sol){const t=new Date(Date.UTC(sol.getYear(),sol.getMonth()-1,sol.g
 const fmt=k=>`${k.m}월 ${k.d}일 ${pad(k.h)}:${pad(k.mi)}`;
 const dayN=k=>Math.floor(Date.UTC(k.y,k.m-1,k.d)/864e5);
 
-// 장소
 const places=Object.keys(Saju.PLACES);
 ['#place','#bp'].forEach(id=>{$(id).innerHTML=places.map(p=>`<option>${p}</option>`).join('');$(id).value='서울'});
 
-// 오늘의 절기
 function today(){
 const now=new Date();const so=Solar.fromYmdHms(now.getFullYear(),now.getMonth()+1,now.getDate(),now.getHours(),now.getMinutes(),0);
 const lu=so.getLunar();const p=lu.getPrevJieQi(true),n=lu.getNextJieQi(true);
 const pk=kst(p.getSolar()),nk=kst(n.getSolar());
 const t={y:now.getFullYear(),m:now.getMonth()+1,d:now.getDate()};
 const left=dayN(nk)-dayN(t);
-$('#today').innerHTML=`<div class="big">${jn(p.getName())}</div><div><b>지금은 ${jn(p.getName())}을 지나는 중</b><small>${pk.m}월 ${pk.d}일에 시작했고, 다음 절기 ${jn(n.getName())}(${nk.m}월 ${nk.d}일)까지 ${left}일 남았어요.</small></div>`;
+$('#today').innerHTML=`<div class="big">${jn(p.getName())}</div><div><b>오늘은 ${jn(p.getName())}을 지나는 중이에요</b><small>${pk.m}월 ${pk.d}일에 시작했고, 다음 절기 ${jn(n.getName())}(${nk.m}월 ${nk.d}일)까지 ${left}일 남았어요.</small></div>`;
 }
 try{today()}catch(e){$('#today').textContent='오늘의 절기를 불러오지 못했어요.'}
 
-// 입력 처리
 $('#tu').addEventListener('change',e=>{$('#time').disabled=e.target.checked});
 $('#f').addEventListener('submit',e=>{e.preventDefault();$('#err').textContent='';
 try{
@@ -244,8 +271,7 @@ $('#pillars').innerHTML=cols.map(c=>{
 if(c.hidden)return `<div class="pil"><div class="l">${c.label}</div><div class="ch">?</div><div class="k">모름</div></div>`;
 const me=c.label==='일주';
 return `<div class="pil ${me?'me':''}"><div class="l">${c.label}</div><div class="ch"><span class="el${c.gan.el}">${c.gan.ch}</span><span class="el${c.zhi.el}">${c.zhi.ch}</span></div><div class="k">${c.gan.ko}${c.zhi.ko}</div><div class="t">${c.gan.ten}</div><div class="t">${c.zhi.ten}</div></div>`}).join('');
-$('#pnote').textContent='가운데 테두리가 나를 대표하는 일주예요. 아래 글자는 십신(나와의 관계)입니다.';
-// 보정 근거
+$('#pnote').textContent='분홍색 칸이 나를 대표하는 일주예요. 아래 글자는 십신(나와의 관계)입니다.';
 const corr=r.correction;
 $('#proof').innerHTML=`<h3>이렇게 계산했어요</h3><dl>
 <dt>태어난 곳</dt><dd>${r.place}</dd>
@@ -254,29 +280,25 @@ $('#proof').innerHTML=`<h3>이렇게 계산했어요</h3><dl>
 <dt>균시차</dt><dd>${r.eot>0?'+':''}${r.eot}분</dd>
 <dt>양력 환산일</dt><dd>${r.solarStr}</dd></dl>
 <div class="hint">${r.altHour?'참고: 일반 만세력 방식으로 보면 시주가 달라질 수 있는 경계 시각이에요. 계산기 탭에서 두 방식을 비교해 볼 수 있어요.':'일반 만세력 방식과 시주가 같은 시각입니다.'}</div>`;
-// 일간
 const dm=Saju.DM[r.dm];
 $('#dmTitle').textContent='나는 '+dm.img;
 $('#dmBody').textContent=dm.body;$('#dmHeal').textContent=dm.heal;
-// 내 절기
+$('#sayres').textContent=`${cols.find(c=>c.label==='일주').gz} 일주, ${dm.img} 같은 사람이래요!`;
 try{
 const [yy,mm,dd]=r.solarStr.split('/').map(Number);
-const lu=Solar.fromYmdHms(yy,mm,dd,tu?12:12,0,0).getLunar();
+const lu=Solar.fromYmdHms(yy,mm,dd,12,0,0).getLunar();
 const jie=lu.getPrevJie?lu.getPrevJie(true):lu.getPrevJieQi(true);
 const nx=lu.getNextJie?lu.getNextJie(true):lu.getNextJieQi(true);
 const a=kst(jie.getSolar()),b=kst(nx.getSolar());
 $('#myJie').innerHTML=`<p style="margin:0 0 4px"><b>${jn(jie.getName())}</b>에서 <b>${jn(nx.getName())}</b> 사이, 월주 <b>${r.cols[1].gan.ko}${r.cols[1].zhi.ko}</b>의 달에 태어났어요.</p><div class="hint">${a.y}년 ${fmt(a)}부터 ${b.y}년 ${fmt(b)} 전까지가 이 달이에요. 사주의 월은 1일이 아니라 절기에서 바뀝니다.</div>`;
 }catch(e){$('#myJie').textContent='절기 정보를 불러오지 못했어요.'}
-// 오행
 const EN=['목','화','토','금','수'];
-$('#bars').innerHTML=r.elPct.map((v,i)=>`<div class="b"><span class="n el${i}">${EN[i]}</span><div class="tr"><div class="f bg${i}" style="width:${v}%"></div></div><span class="v">${v}%</span></div>`).join('');
-// 대운
+$('#bars').innerHTML=r.elPct.map((v,i)=>`<div class="b"><img src="${EL_IMG[i]}.webp" alt=""><span class="el${i}" style="width:20px">${EN[i]}</span><div class="tr"><div class="f bg${i}" style="width:${v}%"></div></div><span class="v">${v}%</span></div>`).join('');
 const age=new Date().getFullYear()-r.birthYear+1;
 $('#tl').innerHTML=r.daeun.map(x=>`<div class="tl ${age>=x.startAge&&age<=x.endAge?'now':''}"><b>${x.ko}</b>${x.startAge}~${x.endAge}세<br><span style="color:var(--sub)">${x.startYear}년~</span></div>`).join('');
 $('#result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-// 계산기 탭
 $$('#tabs button').forEach(b=>b.addEventListener('click',()=>{$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))}));
 function jq(){const y=+$('#jy').value;if(!(y>=1900&&y<=2100))return;
 const t=Lunar.fromYmd(y,6,15).getJieQiTable();const rows=[];
