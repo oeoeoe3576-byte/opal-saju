@@ -278,6 +278,7 @@ let LAST=null;
 const JN={'立春':'입춘','LI_CHUN':'입춘','雨水':'우수','YU_SHUI':'우수','惊蛰':'경칩','驚蟄':'경칩','JING_ZHE':'경칩','春分':'춘분','清明':'청명','谷雨':'곡우','穀雨':'곡우','立夏':'입하','小满':'소만','小滿':'소만','芒种':'망종','芒種':'망종','夏至':'하지','小暑':'소서','大暑':'대서','立秋':'입추','处暑':'처서','處暑':'처서','白露':'백로','秋分':'추분','寒露':'한로','霜降':'상강','立冬':'입동','小雪':'소설','大雪':'대설','DA_XUE':'대설','冬至':'동지','DONG_ZHI':'동지','小寒':'소한','XIAO_HAN':'소한','大寒':'대한','DA_HAN':'대한'};
 const ORDER=['小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'];
 const jn=n=>JN[n]||n;
+const jong=s=>{const c=s.charCodeAt(s.length-1)-44032;return c>=0&&c<11172&&c%28!==0};
 const pad=n=>String(n).padStart(2,'0');
 function kst(sol){const t=new Date(Date.UTC(sol.getYear(),sol.getMonth()-1,sol.getDay(),sol.getHour(),sol.getMinute(),sol.getSecond())+3600000);return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),h:t.getUTCHours(),mi:t.getUTCMinutes(),t:t.getTime()}}
 const fmt=k=>`${k.m}월 ${k.d}일 ${pad(k.h)}:${pad(k.mi)}`;
@@ -373,7 +374,7 @@ $('#proof').innerHTML=`<h3>${t('이렇게 계산했어','이렇게 계산했어�
 <dt>양력 환산일</dt><dd>${r.solarStr}</dd></dl>
 <div class="hint">${r.altHour?t('참고: 일반 만세력 방식으로 보면 시주가 달라질 수 있는 경계 시각이야. 계산기에서 두 방식을 비교할 수 있어.','참고: 일반 만세력 방식으로 보면 시주가 달라질 수 있는 경계 시각이에요. 계산기에서 두 방식을 비교할 수 있어요.'):t('일반 만세력 방식과 시주가 같은 시각이야.','일반 만세력 방식과 시주가 같은 시각이에요.')}</div>`;
 const dm=Saju.DM[r.dm];
-$('#dmTitle').textContent=t('너는 ','당신은 ')+dm.img;
+$('#dmTitle').textContent=t('너는 ','당신은 ')+dm.img+' 같은 사람';
 $('#dmBody').textContent=TONE==='ban'?dm.body:DMJ[r.dm][0];
 $('#dmHeal').textContent=TONE==='ban'?dm.heal:DMJ[r.dm][1];
 $('#sayres').textContent=t(`${r.cols[2].gz} 일주, ${dm.img} 같은 사람이래!`,`${r.cols[2].gz} 일주, ${dm.img} 같은 사람이래요!`);
@@ -383,7 +384,7 @@ const lu=Solar.fromYmdHms(yy,mm,dd,12,0,0).getLunar();
 const jie=lu.getPrevJie?lu.getPrevJie(true):lu.getPrevJieQi(true);
 const nx=lu.getNextJie?lu.getNextJie(true):lu.getNextJieQi(true);
 const a=kst(jie.getSolar()),b=kst(nx.getSolar());const jname=jn(jie.getName());
-$('#myJie').innerHTML=`<p style="margin:0 0 4px"><b>${jname}</b>${t('에서','에서')} <b>${jn(nx.getName())}</b> ${t('사이, 월주','사이, 월주')} <b>${r.cols[1].gan.ko}${r.cols[1].zhi.ko}</b>${t('의 달에 태어났어.','의 달에 태어났어요.')}</p>${JIE[jname]?`<p style="margin:2px 0 6px;color:var(--indigo);font-weight:600">${jname}은(는) ${JIE[jname]}${t('야.','예요.')}</p>`:''}<div class="hint">${a.y}년 ${fmt(a)}${t('부터','부터')} ${b.y}년 ${fmt(b)} ${t('전까지가 이 달이야. 사주의 월은 1일이 아니라 절기에서 바뀌어.','전까지가 이 달이에요. 사주의 월은 1일이 아니라 절기에서 바뀌어요.')}</div>`;
+$('#myJie').innerHTML=`<p style="margin:0 0 4px"><b>${jname}</b>${t('에서','에서')} <b>${jn(nx.getName())}</b> ${t('사이, 월주','사이, 월주')} <b>${r.cols[1].gan.ko}${r.cols[1].zhi.ko}</b>${t('의 달에 태어났어.','의 달에 태어났어요.')}</p>${JIE[jname]?`<p style="margin:2px 0 6px;color:var(--indigo);font-weight:600">${jname}${jong(jname)?'은':'는'} ${JIE[jname]}${t('야.','예요.')}</p>`:''}<div class="hint">${a.y}년 ${fmt(a)}${t('부터','부터')} ${b.y}년 ${fmt(b)} ${t('전까지가 이 달이야. 사주의 월은 1일이 아니라 절기에서 바뀌어.','전까지가 이 달이에요. 사주의 월은 1일이 아니라 절기에서 바뀌어요.')}</div>`;
 }catch(e){$('#myJie').textContent=t('절기 정보를 불러오지 못했어.','절기 정보를 불러오지 못했어요.')}
 $('#bars').innerHTML=r.elPct.map((v,i)=>`<div class="b"><span class="el${i}" style="width:22px;font-weight:700">${ELN[i]}</span><div class="tr"><div class="f bg${i}" style="width:${v}%"></div></div><span class="v">${v}%</span></div>`).join('');
 const mx=r.elPct.indexOf(Math.max(...r.elPct)),mn=r.elPct.indexOf(Math.min(...r.elPct));
