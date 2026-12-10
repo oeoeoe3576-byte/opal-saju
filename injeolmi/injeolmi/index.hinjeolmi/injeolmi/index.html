@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>인절미 | 절기로 읽는 내 사주 (시안)</title>
+<meta name="description" content="태어난 절기와 출생지 시각으로 읽는 내 사주. 무료 명식, 내 절기, 계산기.">
+<meta name="theme-color" content="#fbf6ec">
+<style>
+:root{--bg:#fbf6ec;--card:#fffdf8;--ink:#2b2118;--sub:#7a6a58;--line:#eadfca;--bean:#8a5a2b;--bean2:#b98550;--green:#6e8b5b;--green2:#e6eedc;--wood:#5c9a5a;--fire:#d4584a;--earth:#c49a3c;--metal:#9a9a9a;--water:#4a7cb8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;line-height:1.65;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+.draft{background:#2b2118;color:#fbf6ec;font-size:12.5px;text-align:center;padding:7px 10px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(251,246,236,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.logo b{color:var(--bean)}
+nav a{font-size:14px;margin-left:14px;text-decoration:none;color:var(--sub)}
+nav a:hover{color:var(--ink)}
+section{padding:34px 0}
+h1{font-size:30px;line-height:1.3;margin:0 0 10px;letter-spacing:-.03em}
+h2{font-size:21px;margin:0 0 6px;letter-spacing:-.02em}
+h3{font-size:16px;margin:0 0 6px}
+p.lead{color:var(--sub);margin:0 0 18px;font-size:15.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.today{display:flex;gap:14px;align-items:center;background:var(--green2);border-color:#d3e0c4}
+.today .big{font-size:34px;font-weight:800;color:var(--green);min-width:86px;text-align:center;line-height:1.1}
+.today small{display:block;color:var(--sub);font-size:12.5px;font-weight:400}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
+input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{margin:0;flex:1;min-width:70px}
+.seg input{display:none}
+.seg span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14.5px;cursor:pointer;color:var(--sub)}
+.seg input:checked+span{background:var(--bean);border-color:var(--bean);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--sub)}
+.chk input{width:auto}
+button.main{width:100%;margin-top:18px;padding:15px;border:0;border-radius:14px;background:var(--bean);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+button.main:hover{background:#744a22}
+button.ghost{padding:9px 14px;border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+.hint{font-size:12.5px;color:var(--sub);margin-top:6px}
+.err{color:#b3392b;font-size:14px;margin-top:10px}
+#result{display:none}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.pil{border:1px solid var(--line);border-radius:14px;padding:10px 4px;background:#fff}
+.pil .l{font-size:12px;color:var(--sub)}
+.pil .ch{font-size:28px;font-weight:700;line-height:1.2}
+.pil .k{font-size:12px;color:var(--sub)}
+.pil .t{font-size:11.5px;margin-top:2px;color:var(--bean)}
+.pil.me{border-color:var(--bean);box-shadow:0 0 0 2px #f0e0c8}
+.el0{color:var(--wood)}.el1{color:var(--fire)}.el2{color:var(--earth)}.el3{color:var(--metal)}.el4{color:var(--water)}
+.bars .b{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+.bars .n{width:34px}.bars .tr{flex:1;height:12px;background:#f1e8d6;border-radius:8px;overflow:hidden}
+.bars .f{height:100%;border-radius:8px}.bars .v{width:40px;text-align:right;color:var(--sub);font-size:13px}
+.bg0{background:var(--wood)}.bg1{background:var(--fire)}.bg2{background:var(--earth)}.bg3{background:var(--metal)}.bg4{background:var(--water)}
+.proof{background:#f6efe0;border-style:dashed}
+.proof dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.proof dt{color:var(--sub)}.proof dd{margin:0;font-weight:600}
+.timeline{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.tl{min-width:84px;text-align:center;border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 6px;font-size:13px}
+.tl b{display:block;font-size:19px}
+.tl.now{border-color:var(--green);background:var(--green2)}
+.lock{position:relative;overflow:hidden}
+.lock .blur{filter:blur(6px);user-select:none;color:var(--sub)}
+.lock .over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(255,253,248,.55);text-align:center;font-weight:700}
+.prods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.prod .p{color:var(--bean);font-weight:800;margin-top:6px}
+.prod .tag{display:inline-block;font-size:11px;background:var(--green2);color:var(--green);border-radius:20px;padding:1px 8px;margin-bottom:6px}
+.prod small{color:var(--sub);display:block}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{padding:8px 13px;border:1px solid var(--line);background:#fff;border-radius:20px;font:inherit;font-size:14px;cursor:pointer;color:var(--sub)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pane{display:none}.pane.on{display:block}
+table.jq{width:100%;border-collapse:collapse;font-size:14px}
+table.jq td,table.jq th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.jq th{color:var(--sub);font-weight:500;font-size:12.5px}
+.res{margin-top:12px;padding:12px;background:#f6efe0;border-radius:12px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:26px 0 60px;color:var(--sub);font-size:12.5px}
+footer b{color:var(--ink)}
+@media(max-width:520px){h1{font-size:25px}.prods{grid-template-columns:1fr}.today .big{font-size:28px;min-width:70px}}
+</style>
+</head>
+<body>
+<div class="draft">1차 시안입니다. 결제와 일부 풀이는 연결 전이고, 내용과 가격은 바뀝니다.</div>
+<header class="top"><div class="wrap">
+<a class="logo" href="#top">인<b>절</b>미</a>
+<nav><a href="#my">내 절기</a><a href="#products">풀이</a><a href="#tools">계산기</a></nav>
+</div></header>
+
+<main class="wrap" id="top">
+<section style="padding-bottom:10px">
+<h1>사람에게도<br>절기가 있습니다.</h1>
+<p class="lead">태어난 날과 태어난 곳의 시각으로 내 사주를 읽고, 지금 내가 지나는 절기를 알려 드려요.</p>
+<div class="card today" id="today"><div class="big">-</div><div>불러오는 중</div></div>
+</section>
+
+<section id="my" style="padding-top:10px">
+<h2>내 절기 보기</h2>
+<p class="lead">무료로 사주 여덟 글자와 내가 태어난 절기, 큰 흐름까지 볼 수 있어요.</p>
+<form class="card" id="f" autocomplete="off">
+<label>달력</label>
+<div class="seg">
+<label><input type="radio" name="cal" value="solar" checked><span>양력</span></label>
+<label><input type="radio" name="cal" value="lunar"><span>음력</span></label>
+<label><input type="radio" name="cal" value="leap"><span>음력 윤달</span></label>
+</div>
+<label for="date">생년월일</label>
+<input id="date" type="date" min="1900-01-01" max="2026-12-31" value="1990-05-15" required>
+<div class="row">
+<div><label for="time">태어난 시각</label><input id="time" type="time" value="14:30"></div>
+<div><label for="place">태어난 곳</label><select id="place"></select></div>
+</div>
+<div class="chk"><input type="checkbox" id="tu"><label for="tu" style="margin:0;color:inherit;font-size:14px">태어난 시각을 모릅니다</label></div>
+<div class="hint">태어난 곳의 경도로 시각을 보정해요. 모르면 '해외·모름'을 고르면 서울 기준으로 계산합니다.</div>
+<label>성별 <span style="color:var(--sub)">(대운 순서 계산에 사용)</span></label>
+<div class="seg">
+<label><input type="radio" name="g" value="F" checked><span>여성</span></label>
+<label><input type="radio" name="g" value="M"><span>남성</span></label>
+</div>
+<button class="main" type="submit">내 절기 보기</button>
+<div class="err" id="err"></div>
+</form>
+
+<div id="result">
+<div class="card"><h3>사주 여덟 글자</h3>
+<div class="pillars" id="pillars"></div>
+<div class="hint" id="pnote"></div></div>
+
+<div class="card proof" id="proof"></div>
+
+<div class="card"><h3 id="dmTitle"></h3><p id="dmBody" style="margin:6px 0"></p><p id="dmHeal" style="margin:0;color:var(--green);font-weight:600"></p></div>
+
+<div class="card"><h3>내가 태어난 절기</h3><div id="myJie"></div></div>
+
+<div class="card"><h3>오행 분포</h3><div class="bars" id="bars"></div>
+<div class="hint">천간과 지지, 지지 속 숨은 기운까지 합산한 비율입니다.</div></div>
+
+<div class="card"><h3>인생의 큰 절기, 대운</h3>
+<p class="hint" style="margin:0 0 8px">10년 단위로 바뀌는 큰 흐름이에요. 시작 나이 계산은 검증 중이라 오픈 전에 한 번 더 확인합니다.</p>
+<div class="timeline" id="tl"></div></div>
+
+<div class="card lock"><div class="blur"><h3>내 사주의 강약, 격국, 필요한 기운</h3><p>풀이 본문은 결제 후에 열립니다. 이 자리에는 내 사주의 강한 점과 부족한 점, 지금 필요한 기운이 정리돼요. 이 자리에는 내 사주의 강한 점과 부족한 점이 들어갑니다.</p></div>
+<div class="over"><div>나머지 풀이는 유료 리포트에서 볼 수 있어요</div><a href="#products" style="font-size:14px;color:var(--bean);margin-top:6px">풀이 상품 보기</a></div></div>
+</div>
+</section>
+
+<section id="products">
+<h2>풀이</h2>
+<p class="lead">하나의 사주를 주제별로 나눠 읽어요. 가격은 시안입니다.</p>
+<div class="prods">
+<div class="prod"><span class="tag">입문</span><h3>한 장 요약</h3><small>내 사주의 핵심을 한 장으로</small><div class="p">2,900원</div></div>
+<div class="prod"><span class="tag">신년</span><h3>2027 신년 운세</h3><small>입춘부터 시작하는 열두 달 흐름</small><div class="p">9,900원</div></div>
+<div class="prod"><span class="tag">종합</span><h3>종합 사주 리포트</h3><small>성향, 강약, 대운까지 전체 풀이</small><div class="p">19,900원</div></div>
+<div class="prod"><span class="tag">주제</span><h3>재물운</h3><small>돈이 들어오고 나가는 흐름</small><div class="p">6,900원</div></div>
+<div class="prod"><span class="tag">주제</span><h3>연애운</h3><small>관계 패턴과 인연의 시기</small><div class="p">6,900원</div></div>
+<div class="prod"><span class="tag">주제</span><h3>직업운</h3><small>어울리는 일과 움직일 시기</small><div class="p">6,900원</div></div>
+</div>
+<div class="hint" style="margin-top:10px">결제는 12월 18일 오픈에 맞춰 연결합니다. 사주는 참고와 재미를 위한 풀이이며, 중요한 결정을 대신하지 않습니다.</div>
+</section>
+
+<section id="tools">
+<h2>계산기</h2>
+<p class="lead">사주를 보지 않아도 쓸 수 있는 무료 도구예요.</p>
+<div class="tabs" id="tabs"><button class="on" data-p="p1">절기 시각표</button><button data-p="p2">음양력 변환</button><button data-p="p3">출생 시각 보정</button></div>
+
+<div class="pane on card" id="p1">
+<div class="row"><div><label for="jy">연도</label><input id="jy" type="number" min="1900" max="2100" value="2027"></div><div style="flex:0 0 90px;align-self:flex-end"><button class="ghost" id="jb" style="width:100%;padding:12px">보기</button></div></div>
+<div class="hint">한국 표준시 기준 시각입니다. 입춘이 새해의 시작이에요.</div>
+<table class="jq" id="jt"></table></div>
+
+<div class="pane card" id="p2">
+<div class="seg"><label><input type="radio" name="cv" value="s2l" checked><span>양력에서 음력</span></label><label><input type="radio" name="cv" value="l2s"><span>음력에서 양력</span></label></div>
+<label for="cd">날짜</label><input id="cd" type="date" value="2027-02-06">
+<div class="chk" id="leapbox" style="display:none"><input type="checkbox" id="cleap"><label for="cleap" style="margin:0;color:inherit;font-size:14px">윤달</label></div>
+<button class="main" id="cb" style="margin-top:12px">변환</button>
+<div class="res" id="cr" style="display:none"></div></div>
+
+<div class="pane card" id="p3">
+<div class="row"><div><label for="bt">태어난 시각</label><input id="bt" type="time" value="23:40"></div><div><label for="bp">태어난 곳</label><select id="bp"></select></div></div>
+<label for="bd">생년월일(양력)</label><input id="bd" type="date" value="1990-05-15">
+<button class="main" id="bb" style="margin-top:12px">보정해 보기</button>
+<div class="res" id="br" style="display:none"></div></div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<p><b>인절미</b> 절기로 읽는 내 사주</p>
+<p>상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터는 사업자 등록 후 이곳에 표시합니다. (시안)</p>
+<p>이용약관 · 개인정보처리방침 · 환불 안내(준비 중)</p>
+<p>풀이는 참고와 오락을 위한 것으로, 의료, 법률, 투자 판단을 대신하지 않습니다.</p>
+</div></footer>
+
+<script src="../lunar.js"></script>
+<script src="../klc.js"></script>
+<script src="../saju.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const JN={'立春':'입춘','LI_CHUN':'입춘','雨水':'우수','YU_SHUI':'우수','惊蛰':'경칩','驚蟄':'경칩','JING_ZHE':'경칩','春分':'춘분','清明':'청명','谷雨':'곡우','穀雨':'곡우','立夏':'입하','小满':'소만','小滿':'소만','芒种':'망종','芒種':'망종','夏至':'하지','小暑':'소서','大暑':'대서','立秋':'입추','处暑':'처서','處暑':'처서','白露':'백로','秋分':'추분','寒露':'한로','霜降':'상강','立冬':'입동','小雪':'소설','大雪':'대설','DA_XUE':'대설','冬至':'동지','DONG_ZHI':'동지','小寒':'소한','XIAO_HAN':'소한','大寒':'대한','DA_HAN':'대한'};
+const ORDER=['小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'];
+const jn=n=>JN[n]||n;
+const pad=n=>String(n).padStart(2,'0');
+// 절기표 시각은 베이징(UTC+8) 기준이라 한국 시각으로 1시간 더함
+function kst(sol){const t=new Date(Date.UTC(sol.getYear(),sol.getMonth()-1,sol.getDay(),sol.getHour(),sol.getMinute(),sol.getSecond())+3600000);return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),h:t.getUTCHours(),mi:t.getUTCMinutes(),t:t.getTime()}}
+const fmt=k=>`${k.m}월 ${k.d}일 ${pad(k.h)}:${pad(k.mi)}`;
+const dayN=k=>Math.floor(Date.UTC(k.y,k.m-1,k.d)/864e5);
+
+// 장소
+const places=Object.keys(Saju.PLACES);
+['#place','#bp'].forEach(id=>{$(id).innerHTML=places.map(p=>`<option>${p}</option>`).join('');$(id).value='서울'});
+
+// 오늘의 절기
+function today(){
+const now=new Date();const so=Solar.fromYmdHms(now.getFullYear(),now.getMonth()+1,now.getDate(),now.getHours(),now.getMinutes(),0);
+const lu=so.getLunar();const p=lu.getPrevJieQi(true),n=lu.getNextJieQi(true);
+const pk=kst(p.getSolar()),nk=kst(n.getSolar());
+const t={y:now.getFullYear(),m:now.getMonth()+1,d:now.getDate()};
+const left=dayN(nk)-dayN(t);
+$('#today').innerHTML=`<div class="big">${jn(p.getName())}</div><div><b>지금은 ${jn(p.getName())}을 지나는 중</b><small>${pk.m}월 ${pk.d}일에 시작했고, 다음 절기 ${jn(n.getName())}(${nk.m}월 ${nk.d}일)까지 ${left}일 남았어요.</small></div>`;
+}
+try{today()}catch(e){$('#today').textContent='오늘의 절기를 불러오지 못했어요.'}
+
+// 입력 처리
+$('#tu').addEventListener('change',e=>{$('#time').disabled=e.target.checked});
+$('#f').addEventListener('submit',e=>{e.preventDefault();$('#err').textContent='';
+try{
+const v=$('#date').value;if(!v)throw new Error('생년월일을 입력해 주세요.');
+const [y,m,d]=v.split('-').map(Number);const tu=$('#tu').checked;
+let hh=14,mi=30;if(!tu){const t=$('#time').value;if(!t)throw new Error('태어난 시각을 입력하거나 모름을 체크해 주세요.');[hh,mi]=t.split(':').map(Number)}
+const cal=document.querySelector('input[name=cal]:checked').value;const g=document.querySelector('input[name=g]:checked').value;
+const r=Saju.compute({name:'',y,m,d,cal,hh,mi,timeUnknown:tu,gender:g,place:$('#place').value});
+render(r,tu);
+}catch(x){$('#err').textContent=x.message||'계산 중 문제가 생겼어요.'}});
+
+function render(r,tu){
+$('#result').style.display='block';
+const cols=[...r.cols].reverse();
+$('#pillars').innerHTML=cols.map(c=>{
+if(c.hidden)return `<div class="pil"><div class="l">${c.label}</div><div class="ch">?</div><div class="k">모름</div></div>`;
+const me=c.label==='일주';
+return `<div class="pil ${me?'me':''}"><div class="l">${c.label}</div><div class="ch"><span class="el${c.gan.el}">${c.gan.ch}</span><span class="el${c.zhi.el}">${c.zhi.ch}</span></div><div class="k">${c.gan.ko}${c.zhi.ko}</div><div class="t">${c.gan.ten}</div><div class="t">${c.zhi.ten}</div></div>`}).join('');
+$('#pnote').textContent='가운데 테두리가 나를 대표하는 일주예요. 아래 글자는 십신(나와의 관계)입니다.';
+// 보정 근거
+const corr=r.correction;
+$('#proof').innerHTML=`<h3>이렇게 계산했어요</h3><dl>
+<dt>태어난 곳</dt><dd>${r.place}</dd>
+<dt>입력 시각</dt><dd>${tu?'모름':pad(r.input.hh)+':'+pad(r.input.mi)}</dd>
+<dt>출생지 기준 시각</dt><dd>${tu?'-':r.solarClock+' ('+(corr>0?'+':'')+corr+'분 보정)'}</dd>
+<dt>균시차</dt><dd>${r.eot>0?'+':''}${r.eot}분</dd>
+<dt>양력 환산일</dt><dd>${r.solarStr}</dd></dl>
+<div class="hint">${r.altHour?'참고: 일반 만세력 방식으로 보면 시주가 달라질 수 있는 경계 시각이에요. 계산기 탭에서 두 방식을 비교해 볼 수 있어요.':'일반 만세력 방식과 시주가 같은 시각입니다.'}</div>`;
+// 일간
+const dm=Saju.DM[r.dm];
+$('#dmTitle').textContent='나는 '+dm.img;
+$('#dmBody').textContent=dm.body;$('#dmHeal').textContent=dm.heal;
+// 내 절기
+try{
+const [yy,mm,dd]=r.solarStr.split('/').map(Number);
+const lu=Solar.fromYmdHms(yy,mm,dd,tu?12:12,0,0).getLunar();
+const jie=lu.getPrevJie?lu.getPrevJie(true):lu.getPrevJieQi(true);
+const nx=lu.getNextJie?lu.getNextJie(true):lu.getNextJieQi(true);
+const a=kst(jie.getSolar()),b=kst(nx.getSolar());
+$('#myJie').innerHTML=`<p style="margin:0 0 4px"><b>${jn(jie.getName())}</b>에서 <b>${jn(nx.getName())}</b> 사이, 월주 <b>${r.cols[1].gan.ko}${r.cols[1].zhi.ko}</b>의 달에 태어났어요.</p><div class="hint">${a.y}년 ${fmt(a)}부터 ${b.y}년 ${fmt(b)} 전까지가 이 달이에요. 사주의 월은 1일이 아니라 절기에서 바뀝니다.</div>`;
+}catch(e){$('#myJie').textContent='절기 정보를 불러오지 못했어요.'}
+// 오행
+const EN=['목','화','토','금','수'];
+$('#bars').innerHTML=r.elPct.map((v,i)=>`<div class="b"><span class="n el${i}">${EN[i]}</span><div class="tr"><div class="f bg${i}" style="width:${v}%"></div></div><span class="v">${v}%</span></div>`).join('');
+// 대운
+const age=new Date().getFullYear()-r.birthYear+1;
+$('#tl').innerHTML=r.daeun.map(x=>`<div class="tl ${age>=x.startAge&&age<=x.endAge?'now':''}"><b>${x.ko}</b>${x.startAge}~${x.endAge}세<br><span style="color:var(--sub)">${x.startYear}년~</span></div>`).join('');
+$('#result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// 계산기 탭
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>{$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))}));
+function jq(){const y=+$('#jy').value;if(!(y>=1900&&y<=2100))return;
+const t=Lunar.fromYmd(y,6,15).getJieQiTable();const rows=[];
+for(const k of ORDER){const s=t[k];if(!s)continue;const kk=kst(s);if(kk.y!==y)continue;rows.push([jn(k),kk])}
+rows.sort((a,b)=>a[1].t-b[1].t);
+$('#jt').innerHTML='<tr><th>절기</th><th>시각(한국 표준시)</th></tr>'+rows.map(([n,k])=>`<tr><td>${n}</td><td>${k.m}월 ${k.d}일 ${pad(k.h)}:${pad(k.mi)}</td></tr>`).join('')}
+$('#jb').addEventListener('click',jq);jq();
+
+$$('input[name=cv]').forEach(r=>r.addEventListener('change',()=>{$('#leapbox').style.display=document.querySelector('input[name=cv]:checked').value==='l2s'?'flex':'none'}));
+$('#cb').addEventListener('click',()=>{const o=$('#cr');o.style.display='block';
+try{const [y,m,d]=$('#cd').value.split('-').map(Number);const kc=new KoreanLunarCalendar();const mode=document.querySelector('input[name=cv]:checked').value;
+if(mode==='s2l'){if(!kc.setSolarDate(y,m,d))throw 0;const l=kc.getLunarCalendar();o.textContent=`음력 ${l.year}년 ${l.month}월 ${l.day}일${l.intercalation?' (윤달)':''}`}
+else{if(!kc.setLunarDate(y,m,d,$('#cleap').checked))throw 0;const s=kc.getSolarCalendar();o.textContent=`양력 ${s.year}년 ${s.month}월 ${s.day}일`}
+}catch(e){o.textContent='변환할 수 없는 날짜예요. 날짜와 윤달 여부를 확인해 주세요.'}});
+
+$('#bb').addEventListener('click',()=>{const o=$('#br');o.style.display='block';
+try{const [y,m,d]=$('#bd').value.split('-').map(Number);const [hh,mi]=$('#bt').value.split(':').map(Number);const base={name:'',y,m,d,cal:'solar',hh,mi,timeUnknown:false,gender:'F',place:$('#bp').value};
+const a=Saju.compute({...base,tmode:'true'}),b=Saju.compute({...base,tmode:'std'});
+const hz=r=>r.cols[3].gan.ko+r.cols[3].zhi.ko, dz=r=>r.cols[2].gan.ko+r.cols[2].zhi.ko;
+const same=hz(a)===hz(b)&&dz(a)===dz(b);
+o.innerHTML=`입력 ${pad(hh)}:${pad(mi)} → 출생지 기준 <b>${a.solarClock}</b> (${a.correction>0?'+':''}${a.correction}분)<br>출생지 기준: 일주 <b>${dz(a)}</b> · 시주 <b>${hz(a)}</b><br>일반 만세력 방식: 일주 <b>${dz(b)}</b> · 시주 <b>${hz(b)}</b><br><span class="hint">${same?'두 방식의 결과가 같아요.':'두 방식의 결과가 달라요. 경계 시각에 태어나셨어요.'}</span>`}
+catch(e){o.textContent='입력을 확인해 주세요.'}});
+})();
+</script>
+</body>
+</html>
