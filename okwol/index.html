@@ -87,10 +87,10 @@ h1 small,.card .nm b small{font-family:'Noto Serif KR',serif!important;letter-sp
 .card .badge{position:absolute;top:10px;left:10px;z-index:3;font-size:10.5px;letter-spacing:.2em;color:#c9b88c;border:1px solid rgba(201,184,140,.6);padding:2px 8px;background:rgba(8,8,9,.65)}
 .card.pre .ph img{filter:grayscale(.35) brightness(.85)}</style><style>.fields{border-top:1px solid #2a2a2d}.fld{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid #2a2a2d}.fld i{grid-row:1/3;font-style:normal;font-family:'Noto Serif KR',serif;font-size:22px;color:#c9b88c;width:44px;height:44px;border:1px solid #3a3a3f;display:flex;align-items:center;justify-content:center}.fld b{font-family:'Noto Serif KR',serif;color:#fff;font-size:15px;font-weight:600}.fld span{color:#8d8d93;font-size:12.5px;line-height:1.5}</style></head>
 <body>
-<div class="draft">7차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
+<div class="draft">8차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
 <header class="top"><div class="wrap"><a class="logo" href="#/">迎月閣 <span style="font-size:14px;font-family:Pretendard Variable,sans-serif;letter-spacing:0;font-weight:500;color:#b9b9be">영월각</span><i>印</i></a><nav><a href="#/staff">풀이사</a><a href="#/how">이용 안내</a></nav></div></header>
 <div id="app"></div>
-<footer><div class="wrap"><div class="serif" style="color:#fff;letter-spacing:.4em;margin-bottom:12px">迎 月 閣</div><div class="d">풀이사는 가상의 캐릭터이며, 풀이는 AI가 작성합니다.<br>이름 앞의 "영월"은 이름의 일부이며 실제 지역이나 인물과 무관한 설정입니다.<br>참고와 재미를 위한 것이며 의료, 법률, 투자 판단을 대신하지 않습니다.</div>상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터는 등록 후 표시합니다.<br>이용약관 · 개인정보처리방침 · 환불 안내 (준비 중)</div></footer>
+<footer><div class="wrap"><div class="serif" style="color:#fff;letter-spacing:.4em;margin-bottom:12px">迎 月 閣</div><div class="d">풀이사는 가상의 캐릭터이며, 풀이는 AI가 작성합니다.<br>참고와 재미를 위한 것이며 의료, 법률, 투자 판단을 대신하지 않습니다.</div>상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터는 등록 후 표시합니다.<br>이용약관 · 개인정보처리방침 · 환불 안내 (준비 중)</div></footer>
 
 <script src="../lunar.js"></script>
 <script src="../klc.js"></script>
@@ -143,14 +143,14 @@ function home(){
 const m=CH[0];
 return `<div class="hero"><div class="wrap"><div class="mark">迎 月 閣</div><div class="orn">◆</div>
 <div class="portrait"><img src="total.jpg" alt="${m.name}"></div>
-<h1><small>영월</small>${m.name}가<br><em>당신 사주</em>를 봅니다</h1><p class="q">${m.quote}</p>
+<h1>${m.name}가<br><em>당신 사주</em>를 봅니다</h1><p class="q">${m.quote}</p>
 <p class="sub">고민마다 잘 보는 풀이사가 따로 있습니다.<br>태어난 곳의 시각까지 계산하고, 어떻게 읽었는지도 보여 드립니다.</p>
 <a class="btn" href="#pick">내 고민에 맞는 풀이사 찾기</a></div></div>
 <div class="wrap">
 <section id="pick"><div class="sh"><small>CONSULT</small><h2>어떤 고민이 있으세요?</h2><p class="lead">고르시면 잘 보는 풀이사에게 연결해 드려요.</p></div>
 <div class="pick">${CONC.map(([id,t])=>`<a href="#/c/${id}">${t}<b>${by(id).name} ›</b></a>`).join('')}</div></section>
 <section id="staff"><div class="sh"><small>THE MASTERS</small><h2>영월각의 풀이사들</h2><p class="lead">분야마다 전담 풀이사가 있습니다.<br>12월 18일에는 다섯 분야가 먼저 문을 엽니다.</p></div>
-<div class="grp">먼저 문을 여는 풀이사</div><div class="cards">${CH.map(c=>`<a class="card" href="#/c/${c.id}"><div class="ph"><img src="${c.id}.jpg" alt="${c.name}"><div class="nm"><b><small>영월</small>${c.name}</b><span>${c.field}</span></div></div><p>${c.desc}</p></a>`).join('')}</div>
+<div class="grp">먼저 문을 여는 풀이사</div><div class="cards">${CH.map(c=>`<a class="card" href="#/c/${c.id}"><div class="ph"><img src="${c.id}.jpg" alt="${c.name}"><div class="nm"><b>${c.name}</b><span>${c.field}</span></div></div><p>${c.desc}</p></a>`).join('')}</div>
 <div class="grp">이어서 문을 여는 분야</div><div class="fields">${PRE.map(c=>`<div class="fld"><i>${SEAL[c.id]}</i><b>${c.field}</b><span>${c.who.replace(/ 풀이사(입니다|예요)\./,'')}</span></div>`).join('')}</div></section>
 <section id="how"><div class="sh"><small>HOW IT WORKS</small><h2>이렇게 봐 드려요</h2></div>
 <div class="steps"><div data-n="一"><b>고민에 맞는 풀이사를 고릅니다</b>연애, 돈, 일, 올해 운세 중에서요.</div><div data-n="二"><b>생년월일시와 태어난 곳을 알려 주세요</b>태어난 곳의 시각 차이까지 보정합니다.</div><div data-n="三"><b>맛보기를 먼저 보세요</b>풀이사가 말하듯 핵심을 읽어 드려요. 무료입니다.</div><div data-n="四"><b>더 보고 싶으면 전체 풀이를 열어요</b>강점과 약점, 개운법(오늘부터 할 행동), 올해 흐름까지 이어집니다.</div></div></section>
@@ -166,9 +166,9 @@ function charView(c){
 const places=Object.keys(Saju.PLACES);const p=c.pre?{who:c.who,good:c.good,ask:c.ask}:PROF[c.id];
 return `<div class="wrap"><a class="back" href="#/">← 풀이사 목록</a></div>
 <div class="chead"><div class="wrap"><div class="portrait" style="width:184px;height:230px;margin-top:10px"><img src="${c.id}.jpg" alt="${c.name}"></div>
-<div class="mark" style="margin-top:20px">${c.field}</div><h1 style="font-size:29px;margin:6px 0"><small>영월</small>${c.name}</h1><p class="q">${c.quote}</p></div></div>
+<div class="mark" style="margin-top:20px">${c.field}</div><h1 style="font-size:29px;margin:6px 0">${c.name}</h1><p class="q">${c.quote}</p></div></div>
 <div class="wrap"><div class="intro"><b>${c.name}은(는)</b><br>${p.who}<ul>${p.good.map(x=>'<li>'+x+'</li>').join('')}</ul>${c.hi?`<div class="sample">${c.hi}</div>`:""}<p style="margin:10px 0 0;font-size:12.5px">이런 분께: ${p.ask}</p></div>
-${c.pre?`<div class="paper" style="text-align:center"><h3 class="serif">곧 문을 엽니다</h3><p style="font-size:14px;color:#6b6b70;margin:8px 0 16px">${c.name}은(는) 차례로 문을 엽니다.<br>먼저 문을 여는 풀이사를 만나 보세요.</p><a class="btn" href="#/c/total">영월 벽사할매 만나기</a></div>`:`<div class="paper"><h3 class="serif">${c.name}에게 사주 보기</h3><p style="margin:2px 0 6px;font-size:13px;color:#7a6d57">입력하신 정보는 이 화면에서 계산에만 쓰이고 서버로 보내지 않습니다.</p>
+${c.pre?`<div class="paper" style="text-align:center"><h3 class="serif">곧 문을 엽니다</h3><p style="font-size:14px;color:#6b6b70;margin:8px 0 16px">${c.name}은(는) 차례로 문을 엽니다.<br>먼저 문을 여는 풀이사를 만나 보세요.</p><a class="btn" href="#/c/total">벽사할매 만나기</a></div>`:`<div class="paper"><h3 class="serif">${c.name}에게 사주 보기</h3><p style="margin:2px 0 6px;font-size:13px;color:#7a6d57">입력하신 정보는 이 화면에서 계산에만 쓰이고 서버로 보내지 않습니다.</p>
 <form id="f" autocomplete="off">
 <label>달력</label><div class="seg"><label><input type="radio" name="cal" value="solar" checked><span>양력</span></label><label><input type="radio" name="cal" value="lunar"><span>음력</span></label><label><input type="radio" name="cal" value="leap"><span>음력 윤달</span></label></div>
 <label for="date">생년월일</label><input id="date" type="date" min="1900-01-01" max="2026-12-31" value="1990-05-15" required>
