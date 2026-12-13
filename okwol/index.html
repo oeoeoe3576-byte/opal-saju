@@ -107,7 +107,7 @@ h1 small,.card .nm b small{font-family:'Noto Serif KR',serif!important;letter-sp
 .rdd{margin-top:14px;font-size:12.5px;color:#77777c}.rdd summary{cursor:pointer}.rdd dl{display:grid;grid-template-columns:110px 1fr;gap:4px;margin:8px 0}.rdd dd{margin:0;color:#a3a3a8}
 </style></head>
 <body>
-<div class="draft">11차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
+<div class="draft">12차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
 <header class="top"><div class="wrap"><a class="logo" href="#/">迎月閣 <span style="font-size:14px;font-family:Pretendard Variable,sans-serif;letter-spacing:0;font-weight:500;color:#b9b9be">영월각</span><i>印</i></a><nav><a href="#/staff">풀이사</a><a href="#/how">이용 안내</a></nav></div></header>
 <div id="app"></div>
 <footer><div class="wrap"><div class="serif" style="color:#fff;letter-spacing:.4em;margin-bottom:12px">迎 月 閣</div><div class="d">풀이사는 가상의 캐릭터이며, 풀이는 AI가 작성합니다.<br>참고와 재미를 위한 것이며 의료, 법률, 투자 판단을 대신하지 않습니다.</div>상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터는 등록 후 표시합니다.<br>이용약관 · 개인정보처리방침 · 환불 안내 (준비 중)</div></footer>
@@ -237,14 +237,20 @@ if(v==='b')return [x[0]+e.is+'.','강점은 '+x[1]+e.and+', 경계할 점은 '+x
 if(v==='c')return [x[0]+e.is+'.','잘하는 건 '+x[1]+e.and+', 마음 쓸 건 '+x[2]+e.is+'.','그래서 '+x[3]+'부터 '+e.do+'.'];
 return [x[0]+e.is+'.','장점은 '+x[1]+e.and+', 흠은 '+x[2]+e.is+'.','먼저 '+x[3]+'부터 '+e.do+'.']}
 const CHAP={
-total:[['나란 사람','free'],['타고난 강점과 약점','free'],['개운법 세 가지','tip'],['인연의 결','hook'],['돈의 크기','hook'],['일의 길','hook'],['몸의 약점','hook'],['귀인이 오는 때',''],['10년 대운의 흐름',''],['올해 조심할 때',''],['운명의 갈림길','']],
+total:[['나란 사람','free'],['타고난 강점과 약점','free'],['개운법 세 가지','tip'],['인연의 결','hook'],['돈의 크기','hook'],['일의 길','hook'],['몸의 약점','hook'],['귀인이 오는 때',''],['10년 대운의 흐름','hook'],['올해 조심할 때','hook'],['운명의 갈림길','']],
 love:[['연애 스타일','free'],['끌리는 사람과 피해야 할 사람','free'],['개운법','tip'],['반복되는 관계 패턴','hook'],['인연이 들어오는 시기',''],['오래 가는 사랑의 조건','']],
 job:[['일하는 방식','free'],['어울리는 직군','free'],['개운법','tip'],['조직과 독립','hook'],['이직과 시험의 때',''],['승진과 자리의 때','']],
 money:[['돈 버는 방식','free'],['돈이 새는 길','free'],['개운법','tip'],['사업과 월급','hook'],['재물이 트이는 때',''],['투자 주의할 영역','']],
 year:[['올해의 키워드','free'],['좋은 달과 조심할 달','free'],['개운법','tip'],['돈과 일','hook'],['관계와 건강',''],['열두 달 월별 흐름','']]};
+const ACT=['초록색 식물을 곁에 두고 아침에 10분 걷는 일','아침 햇볕을 10분 쬐고 따뜻한 색 소품을 책상에 두는 일','식사 시간을 일정하게 하고 집 안 중앙을 정리하는 일','방과 서랍의 물건을 한 번 덜어 내는 일','아침에 물 한 컵을 먼저 마시고 밤엔 휴대폰을 일찍 내려놓는 일'];
+const ZH='子丑寅卯辰巳午未申酉戌亥';
+const END={a:['한다.','부딪힌다.','이룬다.','않는다.'],b:['합니다.','부딪힙니다.','이룹니다.','않습니다.'],c:['해요.','부딪혀요.','이뤄요.','않아요.'],d:['하오.','부딪히오.','이루오.','않소.']};
+function tipText(c,r,mn){const v=VOICE[c.id]||'a',e=EN[v];return '<p><b>부족한 기운은 '+J(ELN[mn],'이','')+'니 채워야 '+END[v][0]+'</b></p><p>첫째는 '+ACT[mn]+e.is+'. 오늘부터 '+e.do+'.</p>'}
+function yearNote(c,r){const v=VOICE[c.id]||'a',E=END[v];const gz=r.pillars[2][1];const dz=ZH.indexOf(gz);if(dz<0)return '';if((7+6)%12===dz)return '2027년 정미년의 未가 일지 '+gz+'과 정면으로 '+E[1];if(dz===6)return '2027년 정미년의 未가 일지 午와 합을 '+E[2];return '2027년 정미년의 未는 일지 '+gz+'과 직접 부딪히지 '+E[3]}
+function daeunNote(c,r){const v=VOICE[c.id]||'a';const cur=r.daeun.find(x=>x.startYear<=2027&&2027<=x.endYear);const f=r.daeun[0];const t={a:'에 들어오고',b:'에 시작되며',c:'에 열리고',d:'에 열리고'}[v];const z={a:'대운 안에 있다.',b:'대운 안에 있습니다.',c:'대운 안에 있어요.',d:'대운 안에 있소.'}[v];return '첫 대운은 '+f.startAge+'세'+t+', 올해는 '+(cur?cur.gz+'('+cur.ko+') ':'첫 대운 이전의 ')+z}
 const ORG=['간·담, 근육','심장, 혈관','위장, 소화기','폐, 호흡기','신장, 방광'];
 function hook(c,r){const e=EN[VOICE[c.id]||'a'],gc=r.groupCount,ten=r.cols[2].zhi.ten,mn=r.elPct.indexOf(Math.min(...r.elPct));
-const m={'인연의 결':'일지, 곧 배우자 자리에 '+J(ten,'이','가')+' '+e.st+'.','돈의 크기':(gc[2]===0?'재물을 뜻하는 재성이 비어 '+e.ex+'.':'재물을 뜻하는 재성이 '+gc[2]+'개 '+e.ex+'.'),'일의 길':(gc[3]===0?'직장을 뜻하는 관성이 비어 '+e.ex+'.':'직장을 뜻하는 관성이 '+gc[3]+'개 '+e.ex+'.'),'몸의 약점':'가장 약한 기운은 '+ELN[mn]+'이니 '+ORG[mn]+' 쪽을 살펴야 '+(VOICE[c.id]==='b'?'합니다':VOICE[c.id]==='c'?'해요':VOICE[c.id]==='d'?'하오':'한다')+'.','반복되는 관계 패턴':'일지에 '+J(ten,'이','가')+' '+e.st+'.','조직과 독립':'관성이 '+gc[3]+'개, 식상이 '+gc[1]+'개 '+e.ex+'.','사업과 월급':'비겁이 '+gc[0]+'개, 재성이 '+gc[2]+'개 '+e.ex+'.','돈과 일':'재성 '+gc[2]+'개, 관성 '+gc[3]+'개가 '+e.ex+'.'};
+const m={'인연의 결':'일지, 곧 배우자 자리에 '+J(ten,'이','가')+' '+e.st+'.','돈의 크기':(gc[2]===0?'재물을 뜻하는 재성이 비어 '+e.ex+'.':'재물을 뜻하는 재성이 '+gc[2]+'개 '+e.ex+'.'),'일의 길':(gc[3]===0?'직장을 뜻하는 관성이 비어 '+e.ex+'.':'직장을 뜻하는 관성이 '+gc[3]+'개 '+e.ex+'.'),'몸의 약점':'가장 약한 기운은 '+ELN[mn]+'이니 '+ORG[mn]+' 쪽을 살펴야 '+(VOICE[c.id]==='b'?'합니다':VOICE[c.id]==='c'?'해요':VOICE[c.id]==='d'?'하오':'한다')+'.','반복되는 관계 패턴':'일지에 '+J(ten,'이','가')+' '+e.st+'.','조직과 독립':'관성이 '+gc[3]+'개, 식상이 '+gc[1]+'개 '+e.ex+'.','사업과 월급':'비겁이 '+gc[0]+'개, 재성이 '+gc[2]+'개 '+e.ex+'.','10년 대운의 흐름':daeunNote(c,r),'올해 조심할 때':yearNote(c,r),'돈과 일':'재성 '+gc[2]+'개, 관성 '+gc[3]+'개가 '+e.ex+'.'};
 return m;}
 function show(c,r,tu,g){
 const cols=[...r.cols].reverse();const dm=Saju.DM[r.dm];const ft=fieldText(c,r,g);const dt=dmText(c,r);
@@ -258,7 +264,7 @@ const body=(t,k)=>{
 const chap=chs.map((x,i)=>{const t=x[0],k=x[1];let inner='';
  if(i===0)inner='<p class="big">'+c.hi+'</p><p>'+r.cols[2].gz+' 일주. '+dt.join('</p><p>')+'</p>';
  else if(i===1)inner='<p>'+ft[0]+'</p><p>'+ft[1]+'</p><p class="muted">'+c.bye+'</p>';
- else if(k==='tip')inner='<p><b>부족한 기운은 '+ELN[mn]+'.</b> 첫 번째 개운법.</p><p>'+ELADV[mn][1]+'</p><p class="muted">나머지 개운법은 전체 풀이에서 이어집니다.</p>';
+ else if(k==='tip')inner=tipText(c,r,mn)+'<p class="muted">나머지 개운법은 전체 풀이에서 이어집니다.</p>';
  else if(k==='hook')inner='<p>'+(hk[t]||'')+'</p><p class="fade">이 자리에 놓인 뜻과 시기, 그리고 어떻게 다루면 좋은지는 전체 풀이에서 이어집니다.</p>';
  else inner='<p class="fade">이 장에서는 내 사주의 흐름과 시기를 풀어 드립니다. 해당 시기와 대처 방법은 전체 풀이에서 이어집니다.</p>';
  const open=(i<3||k==='hook');
