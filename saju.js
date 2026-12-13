@@ -140,7 +140,7 @@
     const sup = elPow.reduce((a, v, e) => a + (supportEls.includes(e) ? v : 0), 0) - 1; // 일간 자신 제외
     const ratio = sup / (powSum - 1);
     // 기준값은 1950~2010년생 무작위 표본의 분포(하위10%·30%·상위30%·10%)로 보정
-    const strengthLv = ratio >= 0.627 ? 4 : ratio >= 0.495 ? 3 : ratio >= 0.316 ? 2 : ratio >= 0.191 ? 1 : 0;
+    const strengthLv = ratio >= 0.627 ? 4 : ratio >= 0.41 ? 3 : ratio >= 0.316 ? 2 : ratio >= 0.191 ? 1 : 0;
     const strength = ['극신약', '신약', '중화', '신강', '극신강'][strengthLv];
     const strong = ratio >= 0.41;
 
@@ -170,11 +170,12 @@
 
     // 대운
     const yun = ec.getYun(input.gender === 'M' ? 1 : 0);
-    let dws = yun.getStartYear() + (yun.getStartMonth() >= 6 ? 1 : 0);
-    dws = Math.min(10, Math.max(1, dws));
+    const ss = yun.getStartSolar();
+    const sY = ss.getYear();
+    let dws = Math.max(1, sY - birthYear);
     const dy = yun.getDaYun(11).slice(1, 11).map((x, i) => {
       const startAge = dws + 10 * i;
-      return { gz: x.getGanZhi(), ko: ko(x.getGanZhi()), startAge, endAge: startAge + 9, startYear: birthYear + startAge - 1, endYear: birthYear + startAge + 8 };
+      return { gz: x.getGanZhi(), ko: ko(x.getGanZhi()), startAge, endAge: startAge + 9, startYear: sY + 10 * i, endYear: sY + 10 * i + 9 };
     });
 
     const base = { input, birthYear, pillars, cols, dm, dmEl, elCount, elPow, elPct, tenCount, tenPow, tenTop, groupCount, strong, strength, strengthLv, ratio, season, joho, yong, yongWhy, favorable, unfavorable, gyeok, gyeokTen, place: input.place && PLACES[input.place] ? input.place : '서울', correction, tmode: input.tmode === 'std' ? 'std' : 'true', altHour, solarClock, eot: Math.round(eot), dws, daeun: dy, solarStr: `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}` };
