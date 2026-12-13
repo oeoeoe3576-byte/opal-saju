@@ -85,9 +85,11 @@ h1 small,.card .nm b small{font-family:'Noto Serif KR',serif!important;letter-sp
 .steps div:before{border-radius:2px;font-family:'Noto Serif KR',serif}
 </style><style>.grp{font-family:'Noto Serif KR',serif;color:#c9b88c;font-size:13px;letter-spacing:.3em;margin:26px 0 14px;text-align:center;display:flex;align-items:center;gap:12px}.grp:before,.grp:after{content:"";flex:1;height:1px;background:#2a2a2d}.grp:first-of-type{margin-top:4px}
 .card .badge{position:absolute;top:10px;left:10px;z-index:3;font-size:10.5px;letter-spacing:.2em;color:#c9b88c;border:1px solid rgba(201,184,140,.6);padding:2px 8px;background:rgba(8,8,9,.65)}
-.card.pre .ph img{filter:grayscale(.35) brightness(.85)}</style><style>.fields{border-top:1px solid #2a2a2d}.fld{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid #2a2a2d}.fld i{grid-row:1/3;font-style:normal;font-family:'Noto Serif KR',serif;font-size:22px;color:#c9b88c;width:44px;height:44px;border:1px solid #3a3a3f;display:flex;align-items:center;justify-content:center}.fld b{font-family:'Noto Serif KR',serif;color:#fff;font-size:15px;font-weight:600}.fld span{color:#8d8d93;font-size:12.5px;line-height:1.5}</style></head>
+.card.pre .ph img{filter:grayscale(.35) brightness(.85)}</style><style>.fields{border-top:1px solid #2a2a2d}.fld{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid #2a2a2d}.fld i{grid-row:1/3;font-style:normal;font-family:'Noto Serif KR',serif;font-size:22px;color:#c9b88c;width:44px;height:44px;border:1px solid #3a3a3f;display:flex;align-items:center;justify-content:center}.fld b{font-family:'Noto Serif KR',serif;color:#fff;font-size:15px;font-weight:600}.fld span{color:#8d8d93;font-size:12.5px;line-height:1.5}</style><style>.prods{display:flex;flex-direction:column;gap:14px}.prod{display:grid;grid-template-columns:120px 1fr;background:#17171a;border:1px solid #262629;text-decoration:none;overflow:hidden}.prod .pimg{position:relative}.prod .pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pbody{padding:14px 14px 12px}.pf{font-size:11px;letter-spacing:.25em;color:#c9b88c}.pbody b{display:block;font-family:'Noto Serif KR',serif;font-size:18px;color:#fff;margin:2px 0 4px}.pbody p{margin:0 0 6px;font-size:12.5px;color:#8d8d93;line-height:1.5}.pbody ul{margin:0 0 8px;padding-left:15px;font-size:12px;color:#a9a9ae}.pbody li{margin:0}.pp{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #262629;padding-top:8px}.pp em{font-style:normal;font-family:'Noto Serif KR',serif;color:#fff;font-weight:600}.pp span{font-size:12px;color:#c9b88c}
+.sampleimg .paper{margin-top:0}</style></head>
 <body>
-<div class="draft">8차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
+<div class="draft">9차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
 <header class="top"><div class="wrap"><a class="logo" href="#/">迎月閣 <span style="font-size:14px;font-family:Pretendard Variable,sans-serif;letter-spacing:0;font-weight:500;color:#b9b9be">영월각</span><i>印</i></a><nav><a href="#/staff">풀이사</a><a href="#/how">이용 안내</a></nav></div></header>
 <div id="app"></div>
 <footer><div class="wrap"><div class="serif" style="color:#fff;letter-spacing:.4em;margin-bottom:12px">迎 月 閣</div><div class="d">풀이사는 가상의 캐릭터이며, 풀이는 AI가 작성합니다.<br>참고와 재미를 위한 것이며 의료, 법률, 투자 판단을 대신하지 않습니다.</div>상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터는 등록 후 표시합니다.<br>이용약관 · 개인정보처리방침 · 환불 안내 (준비 중)</div></footer>
@@ -144,22 +146,17 @@ const m=CH[0];
 return `<div class="hero"><div class="wrap"><div class="mark">迎 月 閣</div><div class="orn">◆</div>
 <div class="portrait"><img src="total.jpg" alt="${m.name}"></div>
 <h1>${m.name}가<br><em>당신 사주</em>를 봅니다</h1><p class="q">${m.quote}</p>
-<p class="sub">고민마다 잘 보는 풀이사가 따로 있습니다.<br>태어난 곳의 시각까지 계산하고, 어떻게 읽었는지도 보여 드립니다.</p>
+<p class="sub">연애, 일, 돈, 한 해의 흐름까지.<br>고민마다 잘 보는 풀이사가 따로 있습니다.</p>
 <a class="btn" href="#pick">내 고민에 맞는 풀이사 찾기</a></div></div>
 <div class="wrap">
-<section id="pick"><div class="sh"><small>CONSULT</small><h2>어떤 고민이 있으세요?</h2><p class="lead">고르시면 잘 보는 풀이사에게 연결해 드려요.</p></div>
+<section id="pick"><div class="sh"><small>CONSULT</small><h2>어떤 고민이 있으세요?</h2></div>
 <div class="pick">${CONC.map(([id,t])=>`<a href="#/c/${id}">${t}<b>${by(id).name} ›</b></a>`).join('')}</div></section>
-<section id="staff"><div class="sh"><small>THE MASTERS</small><h2>영월각의 풀이사들</h2><p class="lead">분야마다 전담 풀이사가 있습니다.<br>12월 18일에는 다섯 분야가 먼저 문을 엽니다.</p></div>
-<div class="grp">먼저 문을 여는 풀이사</div><div class="cards">${CH.map(c=>`<a class="card" href="#/c/${c.id}"><div class="ph"><img src="${c.id}.jpg" alt="${c.name}"><div class="nm"><b>${c.name}</b><span>${c.field}</span></div></div><p>${c.desc}</p></a>`).join('')}</div>
+<section id="staff"><div class="sh"><small>THE MASTERS</small><h2>풀이사</h2></div>
+<div class="prods">${CH.map(c=>{const p=PROF[c.id];return `<a class="prod" href="#/c/${c.id}"><div class="pimg"><img src="${c.id}.jpg" alt="${c.name}"></div><div class="pbody"><span class="pf">${c.field}</span><b>${c.name}</b><p>${c.desc}</p><ul>${c.items.slice(0,3).map(i=>'<li>'+i+'</li>').join('')}</ul><div class="pp"><em>${c.price}</em><span>맛보기 무료 ›</span></div></div></a>`}).join('')}</div>
 <div class="grp">이어서 문을 여는 분야</div><div class="fields">${PRE.map(c=>`<div class="fld"><i>${SEAL[c.id]}</i><b>${c.field}</b><span>${c.who.replace(/ 풀이사(입니다|예요)\./,'')}</span></div>`).join('')}</div></section>
-<section id="how"><div class="sh"><small>HOW IT WORKS</small><h2>이렇게 봐 드려요</h2></div>
-<div class="steps"><div data-n="一"><b>고민에 맞는 풀이사를 고릅니다</b>연애, 돈, 일, 올해 운세 중에서요.</div><div data-n="二"><b>생년월일시와 태어난 곳을 알려 주세요</b>태어난 곳의 시각 차이까지 보정합니다.</div><div data-n="三"><b>맛보기를 먼저 보세요</b>풀이사가 말하듯 핵심을 읽어 드려요. 무료입니다.</div><div data-n="四"><b>더 보고 싶으면 전체 풀이를 열어요</b>강점과 약점, 개운법(오늘부터 할 행동), 올해 흐름까지 이어집니다.</div></div></section>
-<section><div class="sh"><small>OUR METHOD</small><h2>어떻게 계산했는지 보여 드려요</h2></div>
-<div class="proofbox"><b>이렇게 계산했어요</b><br>풀이사가 하는 말은 모두 계산 위에서 나옵니다.</div>
-<div class="grid3"><div><b>절기로 나눈 달</b>사주의 달은 1일이 아니라 절기가 바뀌는 시각에 나뉩니다.</div><div><b>태어난 곳 보정</b>출생지 경도로 시각을 맞추고 균시차를 더합니다.</div><div><b>옛 시간 반영</b>서머타임과 표준시 변경을 반영합니다.</div><div><b>음력은 한국 기준</b>한국천문연구원 기준을 우선 씁니다.</div></div></section>
-<section class="price"><div class="sh"><small>PRICE</small><h2>풀이 가격</h2><p class="lead">가격은 시안이며 바뀔 수 있습니다.</p></div>
-<table>${PRICES.map(p=>`<tr><td>${p[0]}<small>${p[1]}</small></td><td>${p[2]}</td></tr>`).join('')}</table></section>
-<section><div class="sh"><small>FAQ</small><h2>자주 묻는 질문</h2></div>${FAQ.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</section>
+<section><div class="sh"><small>PREVIEW</small><h2>풀이는 이렇게 나옵니다</h2></div>
+<div class="sampleimg"><div class="paper" style="margin-top:0"><div class="say"><div class="av"><img src="total.jpg" alt=""></div><div class="bub">앉아 봐라. 어디 보자.<br><b>庚辰</b> 일주로구나. 단단한 바위와 무쇠 같은 사람이다.</div></div><div class="pillars"><div>癸未<small>시주</small></div><div class="me">庚辰<small>일주</small></div><div>辛巳<small>월주</small></div><div>庚午<small>년주</small></div></div><div class="blk field"><h4>벽사할매의 총운 한마디</h4><p>네 사주에서 가장 센 기운은 금이다. 가장 약한 기운은 목이다.</p></div><div class="lock"><div class="b"><b>전체 풀이</b><ul class="items"><li>타고난 성향과 강약</li><li>개운법 (오늘부터 할 행동 3가지)</li><li>10년 대운 흐름</li></ul></div><div class="o">전체 풀이에서 이어집니다</div></div></div><p class="lead" style="margin-top:12px;text-align:center">예시 화면입니다. 맛보기는 무료입니다.</p></div></section>
+<section><div class="sh"><small>FAQ</small><h2>자주 묻는 질문</h2></div>${FAQ.slice(0,4).map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</section>
 </div>`}
 
 function charView(c){
