@@ -211,7 +211,7 @@ if(c.id==='year'){const rel=(1-dmEl+5)%5;
  const t=['올해는 나와 같은 기운이 들어온다. 경쟁자도 동료도 늘고, 내 고집이 커지는 해지.','올해는 내가 내놓는 기운이 센 해다. 말, 글, 재주가 밖으로 나가는 해지.','올해는 돈과 현실의 기운이 들어오는 해다. 움직인 만큼 손에 잡히지.','올해는 책임과 시험의 기운이 오는 해다. 힘들어도 자리가 만들어지는 해지.','올해는 배우고 도움받는 기운이 오는 해다. 쉬면서 채우면 좋지.'][rel];
  return [t,'2027년은 정미년(丁未年)이고, 해는 2월 4일 입춘에 바뀐다.']}
 const el=r.elPct;const mx=el.indexOf(Math.max(...el)),mn=el.indexOf(Math.min(...el));const none=gc.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
-return [`네 사주에서 가장 센 기운은 ${ELN[mx]}이다. 가장 약한 기운은 ${ELN[mn]}${ELN[mn]==='토'||ELN[mn]==='수'?'다':'이다'}.`,none.length?`${GRP[none[0]]}이 비어 있다. 이게 네 인생의 숙제다.`:'빠진 기운 없이 고르게 갖췄다. 그게 네 복이다.']}
+return [`네 사주에서 가장 센 기운은 ${ELN[mx]}이다. 가장 약한 기운은 ${ELN[mn]}${ELN[mn]==='토'||ELN[mn]==='수'||ELN[mn]==='화'?'다':'이다'}.`,none.length?`${GRP[none[0]]}이 비어 있다. 이게 네 인생의 숙제다.`:'빠진 기운 없이 고르게 갖췄다. 그게 네 복이다.']}
 
 function proof(r,tu){const corr=r.correction;
 return `<div class="blk proof"><h4>이렇게 계산했어요</h4><dl><dt>태어난 곳</dt><dd>${r.place}</dd><dt>입력 시각</dt><dd>${tu?'모름':pad(r.input.hh)+':'+pad(r.input.mi)}</dd><dt>출생지 기준 시각</dt><dd>${tu?'-':r.solarClock+' ('+(corr>0?'+':'')+corr+'분 보정)'}</dd><dt>균시차</dt><dd>${r.eot>0?'+':''}${r.eot}분</dd><dt>양력 환산일</dt><dd>${r.solarStr}</dd></dl></div>`}
