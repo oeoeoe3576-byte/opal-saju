@@ -211,7 +211,7 @@ if(c.id==='year'){const rel=(1-dmEl+5)%5;
  const t=['올해는 나와 같은 기운이 들어온다. 경쟁자도 동료도 늘고, 내 고집이 커지는 해지.','올해는 내가 내놓는 기운이 센 해다. 말, 글, 재주가 밖으로 나가는 해지.','올해는 돈과 현실의 기운이 들어오는 해다. 움직인 만큼 손에 잡히지.','올해는 책임과 시험의 기운이 오는 해다. 힘들어도 자리가 만들어지는 해지.','올해는 배우고 도움받는 기운이 오는 해다. 쉬면서 채우면 좋지.'][rel];
  return [t,'2027년은 정미년(丁未年)이고, 해는 2월 4일 입춘에 바뀐다.']}
 const el=r.elPct;const mx=el.indexOf(Math.max(...el)),mn=el.indexOf(Math.min(...el));const none=gc.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
-return [`네 사주에서 가장 센 기운은 ${ELN[mx]}이다. 가장 약한 기운은 ${ELN[mn]}다.`,none.length?`${GRP[none[0]]}이 비어 있다. 이게 네 인생의 숙제다.`:'빠진 기운 없이 고르게 갖췄다. 그게 네 복이다.']}
+return [`네 사주에서 가장 센 기운은 ${ELN[mx]}이다. 가장 약한 기운은 ${ELN[mn]}${ELN[mn]==='토'||ELN[mn]==='수'?'다':'이다'}.`,none.length?`${GRP[none[0]]}이 비어 있다. 이게 네 인생의 숙제다.`:'빠진 기운 없이 고르게 갖췄다. 그게 네 복이다.']}
 
 function proof(r,tu){const corr=r.correction;
 return `<div class="blk proof"><h4>이렇게 계산했어요</h4><dl><dt>태어난 곳</dt><dd>${r.place}</dd><dt>입력 시각</dt><dd>${tu?'모름':pad(r.input.hh)+':'+pad(r.input.mi)}</dd><dt>출생지 기준 시각</dt><dd>${tu?'-':r.solarClock+' ('+(corr>0?'+':'')+corr+'분 보정)'}</dd><dt>균시차</dt><dd>${r.eot>0?'+':''}${r.eot}분</dd><dt>양력 환산일</dt><dd>${r.solarStr}</dd></dl></div>`}
@@ -243,7 +243,7 @@ money:[['돈 버는 방식','free'],['돈이 새는 길','free'],['개운법','t
 year:[['올해의 키워드','free'],['좋은 달과 조심할 달','free'],['개운법','tip'],['돈과 일','hook'],['관계와 건강',''],['열두 달 월별 흐름','']]};
 const ORG=['간·담, 근육','심장, 혈관','위장, 소화기','폐, 호흡기','신장, 방광'];
 function hook(c,r){const e=EN[VOICE[c.id]||'a'],gc=r.groupCount,ten=r.cols[2].zhi.ten,mn=r.elPct.indexOf(Math.min(...r.elPct));
-const m={'인연의 결':'일지, 곧 배우자 자리에 '+ten+'이 '+e.st+'.','돈의 크기':'재물을 뜻하는 재성이 '+gc[2]+'개 '+e.ex+'.','일의 길':'직장을 뜻하는 관성이 '+gc[3]+'개 '+e.ex+'.','몸의 약점':'가장 약한 기운은 '+ELN[mn]+'이니 '+ORG[mn]+' 쪽을 살펴야 '+(VOICE[c.id]==='b'?'합니다':VOICE[c.id]==='c'?'해요':VOICE[c.id]==='d'?'하오':'한다')+'.','반복되는 관계 패턴':'일지에 '+ten+'이 '+e.st+'.','조직과 독립':'관성이 '+gc[3]+'개, 식상이 '+gc[1]+'개 '+e.ex+'.','사업과 월급':'비겁이 '+gc[0]+'개, 재성이 '+gc[2]+'개 '+e.ex+'.','돈과 일':'재성 '+gc[2]+'개, 관성 '+gc[3]+'개가 '+e.ex+'.'};
+const m={'인연의 결':'일지, 곧 배우자 자리에 '+ten+'이 '+e.st+'.','돈의 크기':(gc[2]===0?'재물을 뜻하는 재성이 비어 '+e.ex+'.':'재물을 뜻하는 재성이 '+gc[2]+'개 '+e.ex+'.'),'일의 길':(gc[3]===0?'직장을 뜻하는 관성이 비어 '+e.ex+'.':'직장을 뜻하는 관성이 '+gc[3]+'개 '+e.ex+'.'),'몸의 약점':'가장 약한 기운은 '+ELN[mn]+'이니 '+ORG[mn]+' 쪽을 살펴야 '+(VOICE[c.id]==='b'?'합니다':VOICE[c.id]==='c'?'해요':VOICE[c.id]==='d'?'하오':'한다')+'.','반복되는 관계 패턴':'일지에 '+ten+'이 '+e.st+'.','조직과 독립':'관성이 '+gc[3]+'개, 식상이 '+gc[1]+'개 '+e.ex+'.','사업과 월급':'비겁이 '+gc[0]+'개, 재성이 '+gc[2]+'개 '+e.ex+'.','돈과 일':'재성 '+gc[2]+'개, 관성 '+gc[3]+'개가 '+e.ex+'.'};
 return m;}
 function show(c,r,tu,g){
 const cols=[...r.cols].reverse();const dm=Saju.DM[r.dm];const ft=fieldText(c,r,g);const dt=dmText(c,r);
@@ -255,10 +255,10 @@ const body=(t,k)=>{
  if(k==='free')return '';
  return '';};
 const chap=chs.map((x,i)=>{const t=x[0],k=x[1];let inner='';
- if(i===0)inner='<p class="big">'+c.hi+'</p><p>'+r.cols[2].gz+' 일주. '+dt.join('</p><p>')+'</p>'+'<p class="sub2">'+DMJ[r.dm][1]+'</p>';
+ if(i===0)inner='<p class="big">'+c.hi+'</p><p>'+r.cols[2].gz+' 일주. '+dt.join('</p><p>')+'</p>';
  else if(i===1)inner='<p>'+ft[0]+'</p><p>'+ft[1]+'</p><p class="muted">'+c.bye+'</p>';
  else if(k==='tip')inner='<p><b>부족한 기운은 '+ELN[mn]+'.</b> 첫 번째 개운법.</p><p>'+ELADV[mn][1]+'</p><p class="muted">나머지 개운법은 전체 풀이에서 이어집니다.</p>';
- else if(k==='hook')inner='<p>'+(hk[t]||'')+'</p><p class="fade">이 자리에 놓인 뜻과 시기, 그리고 어떻게 다루면 좋은지는 전체 풀이에서 이어집니다. 이 자리에 놓인 뜻과 시기를 풀어 드립니다.</p>';
+ else if(k==='hook')inner='<p>'+(hk[t]||'')+'</p><p class="fade">이 자리에 놓인 뜻과 시기, 그리고 어떻게 다루면 좋은지는 전체 풀이에서 이어집니다.</p>';
  else inner='<p class="fade">이 장에서는 내 사주의 흐름과 시기를 풀어 드립니다. 해당 시기와 대처 방법은 전체 풀이에서 이어집니다.</p>';
  const open=(i<3||k==='hook');
  return '<section class="ch '+(i<3?'free':'lockd')+'"><div class="chh"><i>'+num[i]+'</i><b>'+t+'</b>'+(i<3?'<em>무료</em>':'<em class="lk">전체 풀이</em>')+'</div><div class="chb">'+inner+'</div></section>'}).join('');
