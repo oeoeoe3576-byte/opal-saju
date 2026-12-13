@@ -83,9 +83,11 @@ h1 small,.card .nm b small{font-family:'Noto Serif KR',serif!important;letter-sp
 .hero:before{content:"";display:block;width:1px;height:34px;margin:-44px auto 18px;background:linear-gradient(transparent,#c9b88c)}
 .sh{text-align:center}.sh .lead{text-align:center}
 .steps div:before{border-radius:2px;font-family:'Noto Serif KR',serif}
-</style></head>
+</style><style>.grp{font-family:'Noto Serif KR',serif;color:#c9b88c;font-size:13px;letter-spacing:.3em;margin:26px 0 14px;text-align:center;display:flex;align-items:center;gap:12px}.grp:before,.grp:after{content:"";flex:1;height:1px;background:#2a2a2d}.grp:first-of-type{margin-top:4px}
+.card .badge{position:absolute;top:10px;left:10px;z-index:3;font-size:10.5px;letter-spacing:.2em;color:#c9b88c;border:1px solid rgba(201,184,140,.6);padding:2px 8px;background:rgba(8,8,9,.65)}
+.card.pre .ph img{filter:grayscale(.35) brightness(.85)}</style><style>.fields{border-top:1px solid #2a2a2d}.fld{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid #2a2a2d}.fld i{grid-row:1/3;font-style:normal;font-family:'Noto Serif KR',serif;font-size:22px;color:#c9b88c;width:44px;height:44px;border:1px solid #3a3a3f;display:flex;align-items:center;justify-content:center}.fld b{font-family:'Noto Serif KR',serif;color:#fff;font-size:15px;font-weight:600}.fld span{color:#8d8d93;font-size:12.5px;line-height:1.5}</style></head>
 <body>
-<div class="draft">6차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
+<div class="draft">7차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
 <header class="top"><div class="wrap"><a class="logo" href="#/">迎月閣 <span style="font-size:14px;font-family:Pretendard Variable,sans-serif;letter-spacing:0;font-weight:500;color:#b9b9be">영월각</span><i>印</i></a><nav><a href="#/staff">풀이사</a><a href="#/how">이용 안내</a></nav></div></header>
 <div id="app"></div>
 <footer><div class="wrap"><div class="serif" style="color:#fff;letter-spacing:.4em;margin-bottom:12px">迎 月 閣</div><div class="d">풀이사는 가상의 캐릭터이며, 풀이는 AI가 작성합니다.<br>이름 앞의 "영월"은 이름의 일부이며 실제 지역이나 인물과 무관한 설정입니다.<br>참고와 재미를 위한 것이며 의료, 법률, 투자 판단을 대신하지 않습니다.</div>상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터는 등록 후 표시합니다.<br>이용약관 · 개인정보처리방침 · 환불 안내 (준비 중)</div></footer>
@@ -115,9 +117,19 @@ const CH=[
 {id:'job',name:'등룡도령',field:'직업·시험',desc:'붙는 때와 오를 자리를 봅니다',quote:'"문은 열려 있습니다. 때를 맞추면 됩니다."',price:'9,900원',hi:'어서 오십시오. 때를 짚어 보겠습니다.',bye:'자리와 시기는 전체 풀이에서 짚어 드립니다.',items:['타고난 일하는 방식','어울리는 직군과 환경','이직, 시험, 승진에 좋은 시기','조직과 독립 중 맞는 길','개운법']},
 {id:'money',name:'대흥도사',field:'재물·사업',desc:'돈이 드는 길과 새는 길을 봅니다',quote:'"돈은 흐름이오. 길목을 알려 드리리다."',price:'9,900원',hi:'어서 오시오. 흐름을 짚어 보리다.',bye:'자세한 길목은 전체 풀이에서 알려 드리리다.',items:['타고난 돈 버는 방식','돈이 새는 패턴','재물 흐름이 좋은 시기','사업 vs 월급 적성','개운법']},
 {id:'year',name:'천괴할매',field:'신년·대운',desc:'2027년 열두 달을 짚어 줍니다',quote:'"올해는 이렇게 흘러간다. 미리 알아 두면 덜 놀라지."',price:'12,900원',hi:'왔구나. 올해 얘기부터 해 주마.',bye:'열두 달은 전체 풀이에서 짚어 주마.',items:['2027년 전체 흐름과 키워드','입춘 기준 열두 달 월별 흐름','돈, 일, 관계, 건강 포인트','좋은 달과 조심할 달','올해 잘 맞는 행동과 피할 행동']}];
-const SOON=[['천강할매','건강'],['용몽할매','꿈해몽'],['천희할매','아기·태몽'],['연리도령','궁합·결혼'],['청실선녀','재회·이별'],['옥련선녀','짝사랑·썸'],['길일도사','이사·택일'],['필묵도사','작명·개명'],['일진동자','오늘의 운세']];
+const SEAL={"health":"健","dream":"夢","baby":"胎","match":"合","reunion":"再","crush":"戀","date":"吉","name":"名","today":"日"};
+const PRE=[
+{id:'health',pre:true,name:'천강할매',field:'건강',desc:'몸과 마음의 기운을 살피는 풀이사',quote:'"몸이 먼저 말한다. 귀 기울여 봐라."',who:'몸과 마음의 기운을 살피는 풀이사입니다.',good:["타고난 체질과 약한 기운","컨디션이 흔들리는 때","몸을 돌보는 개운법"],ask:'건강과 컨디션이 걱정인 분'},
+{id:'dream',pre:true,name:'용몽할매',field:'꿈해몽',desc:'꿈에 담긴 뜻을 풀어 주는 풀이사',quote:'"꿈은 괜히 꾸는 게 아니란다."',who:'꿈에 담긴 뜻을 풀어 주는 풀이사입니다.',good:["반복되는 꿈의 의미","길몽과 흉몽 구분","꿈 이후 마음가짐"],ask:'꿈이 마음에 걸리는 분'},
+{id:'baby',pre:true,name:'천희할매',field:'아기·태몽',desc:'아기의 기질과 태몽을 읽는 풀이사',quote:'"귀한 아기구나. 천천히 보자꾸나."',who:'아기의 기질과 태몽을 읽는 풀이사입니다.',good:["아기의 타고난 기질","태몽의 의미","키울 때 살펴 줄 점"],ask:'아기를 기다리거나 키우는 분'},
+{id:'match',pre:true,name:'연리도령',field:'궁합·결혼',desc:'두 사람의 사주가 만나는 모양을 읽는 풀이사',quote:'"두 나무가 어떻게 얽히는지 보겠습니다."',who:'두 사람의 사주가 만나는 모양을 읽는 풀이사입니다.',good:["두 사람의 기운 궁합","부딪히는 지점과 보완점","결혼에 좋은 때"],ask:'궁합과 결혼이 고민인 분'},
+{id:'reunion',pre:true,name:'청실선녀',field:'재회·이별',desc:'끊어진 인연의 실을 다시 살피는 풀이사',quote:'"끊어진 줄 알았던 실, 같이 살펴봐요."',who:'끊어진 인연의 실을 다시 살피는 풀이사예요.',good:["이별의 흐름","다시 이어질 가능성의 때","마음을 정리하는 법"],ask:'헤어짐 뒤에 마음이 머무는 분'},
+{id:'crush',pre:true,name:'옥련선녀',field:'짝사랑·썸',desc:'아직 말하지 못한 마음의 결을 읽는 풀이사',quote:'"그 마음, 조심스럽게 짚어 볼게요."',who:'아직 말하지 못한 마음의 결을 읽는 풀이사예요.',good:["상대와 나의 기운","다가가기 좋은 때","마음을 전하는 법"],ask:'짝사랑과 썸이 궁금한 분'},
+{id:'date',pre:true,name:'길일도사',field:'이사·택일',desc:'좋은 날과 자리를 가려 주는 풀이사',quote:'"날을 잡는 일은 때를 아는 일이오."',who:'좋은 날과 자리를 가려 주는 풀이사입니다.',good:["이사, 계약, 개업의 좋은 날","피해야 할 때","자리와 방향의 기운"],ask:'큰 일의 날을 잡으려는 분'},
+{id:'name',pre:true,name:'필묵도사',field:'작명·개명',desc:'사주에 맞는 이름의 결을 짚어 주는 풀이사',quote:'"이름은 평생 불리는 글이오. 신중히 씁시다."',who:'사주에 맞는 이름의 결을 짚어 주는 풀이사입니다.',good:["부족한 기운을 채우는 글자","이름의 소리와 뜻","개명 시 살필 점"],ask:'이름을 짓거나 바꾸려는 분'},
+{id:'today',pre:true,name:'일진동자',field:'오늘의 운세',desc:'매일 한 줄로 오늘의 흐름을 전하는 풀이사',quote:'"오늘은 이렇대요! 가볍게 보세요."',who:'매일 한 줄로 오늘의 흐름을 전하는 풀이사예요.',good:["오늘의 기운","오늘 하면 좋은 일","조심할 한 가지"],ask:'하루를 가볍게 시작하고 싶은 분'}];
 const CONC=[['love','연애가 막막해요'],['job','일·시험이 안 풀려요'],['money','돈이 자꾸 새요'],['year','올해 흐름이 궁금해요'],['total','내 사주 전체가 궁금해요']];
-const by=id=>CH.find(c=>c.id===id);
+const by=id=>CH.concat(PRE).find(c=>c.id===id);
 
 const PROF={
 total:{who:'타고난 사주 전체의 그림을 읽는 맏이 풀이사입니다.',good:['성향과 기질의 뿌리','강점과 약점','인생 전체의 큰 흐름'],ask:'"나는 어떤 사람인지"가 궁금한 분'},
@@ -137,10 +149,9 @@ return `<div class="hero"><div class="wrap"><div class="mark">迎 月 閣</div><
 <div class="wrap">
 <section id="pick"><div class="sh"><small>CONSULT</small><h2>어떤 고민이 있으세요?</h2><p class="lead">고르시면 잘 보는 풀이사에게 연결해 드려요.</p></div>
 <div class="pick">${CONC.map(([id,t])=>`<a href="#/c/${id}">${t}<b>${by(id).name} ›</b></a>`).join('')}</div></section>
-<section id="staff"><div class="sh"><small>THE MASTERS</small><h2>영월각의 풀이사들</h2><p class="lead">분야마다 한 분씩, 14분이 계십니다.<br>12월 18일에는 다섯 분이 먼저 문을 엽니다.</p></div>
-<div class="cards">${CH.map(c=>`<a class="card" href="#/c/${c.id}"><div class="ph"><img src="${c.id}.jpg" alt="${c.name}"><div class="nm"><b><small>영월</small>${c.name}</b><span>${c.field}</span></div></div><p>${c.desc}</p></a>`).join('')}
-<div class="card" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;min-height:200px"><div><div class="serif" style="font-size:32px;color:var(--gold)">+9</div><p style="padding:6px 0 0">나머지 풀이사가<br>차례로 문을 엽니다</p></div></div></div>
-<div class="soons">${SOON.map(([n,f])=>`<div class="soon"><b>${n}</b><span>${f} · 준비 중</span></div>`).join('')}</div></section>
+<section id="staff"><div class="sh"><small>THE MASTERS</small><h2>영월각의 풀이사들</h2><p class="lead">분야마다 전담 풀이사가 있습니다.<br>12월 18일에는 다섯 분야가 먼저 문을 엽니다.</p></div>
+<div class="grp">먼저 문을 여는 풀이사</div><div class="cards">${CH.map(c=>`<a class="card" href="#/c/${c.id}"><div class="ph"><img src="${c.id}.jpg" alt="${c.name}"><div class="nm"><b><small>영월</small>${c.name}</b><span>${c.field}</span></div></div><p>${c.desc}</p></a>`).join('')}</div>
+<div class="grp">이어서 문을 여는 분야</div><div class="fields">${PRE.map(c=>`<div class="fld"><i>${SEAL[c.id]}</i><b>${c.field}</b><span>${c.who.replace(/ 풀이사(입니다|예요)\./,'')}</span></div>`).join('')}</div></section>
 <section id="how"><div class="sh"><small>HOW IT WORKS</small><h2>이렇게 봐 드려요</h2></div>
 <div class="steps"><div data-n="一"><b>고민에 맞는 풀이사를 고릅니다</b>연애, 돈, 일, 올해 운세 중에서요.</div><div data-n="二"><b>생년월일시와 태어난 곳을 알려 주세요</b>태어난 곳의 시각 차이까지 보정합니다.</div><div data-n="三"><b>맛보기를 먼저 보세요</b>풀이사가 말하듯 핵심을 읽어 드려요. 무료입니다.</div><div data-n="四"><b>더 보고 싶으면 전체 풀이를 열어요</b>강점과 약점, 개운법(오늘부터 할 행동), 올해 흐름까지 이어집니다.</div></div></section>
 <section><div class="sh"><small>OUR METHOD</small><h2>어떻게 계산했는지 보여 드려요</h2></div>
@@ -152,19 +163,19 @@ return `<div class="hero"><div class="wrap"><div class="mark">迎 月 閣</div><
 </div>`}
 
 function charView(c){
-const places=Object.keys(Saju.PLACES);const p=PROF[c.id];
+const places=Object.keys(Saju.PLACES);const p=c.pre?{who:c.who,good:c.good,ask:c.ask}:PROF[c.id];
 return `<div class="wrap"><a class="back" href="#/">← 풀이사 목록</a></div>
 <div class="chead"><div class="wrap"><div class="portrait" style="width:184px;height:230px;margin-top:10px"><img src="${c.id}.jpg" alt="${c.name}"></div>
 <div class="mark" style="margin-top:20px">${c.field}</div><h1 style="font-size:29px;margin:6px 0"><small>영월</small>${c.name}</h1><p class="q">${c.quote}</p></div></div>
-<div class="wrap"><div class="intro"><b>${c.name}은(는)</b><br>${p.who}<ul>${p.good.map(x=>'<li>'+x+'</li>').join('')}</ul><div class="sample">${c.hi}</div><p style="margin:10px 0 0;font-size:12.5px">이런 분께: ${p.ask}</p></div>
-<div class="paper"><h3 class="serif">${c.name}에게 사주 보기</h3><p style="margin:2px 0 6px;font-size:13px;color:#7a6d57">입력하신 정보는 이 화면에서 계산에만 쓰이고 서버로 보내지 않습니다.</p>
+<div class="wrap"><div class="intro"><b>${c.name}은(는)</b><br>${p.who}<ul>${p.good.map(x=>'<li>'+x+'</li>').join('')}</ul>${c.hi?`<div class="sample">${c.hi}</div>`:""}<p style="margin:10px 0 0;font-size:12.5px">이런 분께: ${p.ask}</p></div>
+${c.pre?`<div class="paper" style="text-align:center"><h3 class="serif">곧 문을 엽니다</h3><p style="font-size:14px;color:#6b6b70;margin:8px 0 16px">${c.name}은(는) 차례로 문을 엽니다.<br>먼저 문을 여는 풀이사를 만나 보세요.</p><a class="btn" href="#/c/total">영월 벽사할매 만나기</a></div>`:`<div class="paper"><h3 class="serif">${c.name}에게 사주 보기</h3><p style="margin:2px 0 6px;font-size:13px;color:#7a6d57">입력하신 정보는 이 화면에서 계산에만 쓰이고 서버로 보내지 않습니다.</p>
 <form id="f" autocomplete="off">
 <label>달력</label><div class="seg"><label><input type="radio" name="cal" value="solar" checked><span>양력</span></label><label><input type="radio" name="cal" value="lunar"><span>음력</span></label><label><input type="radio" name="cal" value="leap"><span>음력 윤달</span></label></div>
 <label for="date">생년월일</label><input id="date" type="date" min="1900-01-01" max="2026-12-31" value="1990-05-15" required>
 <div class="row"><div><label for="time">태어난 시각</label><input id="time" type="time" value="14:30"></div><div><label for="place">태어난 곳</label><select id="place">${places.map(x=>`<option${x==='서울'?' selected':''}>${x}</option>`).join('')}</select></div></div>
 <div class="chk"><input type="checkbox" id="tu"><label for="tu" style="margin:0;font-size:14px;color:inherit">태어난 시각을 몰라요</label></div>
 <label>성별</label><div class="seg"><label><input type="radio" name="g" value="F" checked><span>여성</span></label><label><input type="radio" name="g" value="M"><span>남성</span></label></div>
-<button class="btn" type="submit" style="margin-top:18px">맛보기 보기</button><div class="err" id="err"></div></form></div>
+<button class="btn" type="submit" style="margin-top:18px">맛보기 보기</button><div class="err" id="err"></div></form></div>`}
 <div id="result"></div></div>`}
 
 function fieldText(c,r,g){
