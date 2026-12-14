@@ -172,7 +172,7 @@ B.me=o=>{const r=o.r;
  return [p1,p2]};
 B.str=o=>{const gc=o.gc;const none=gc.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
  const p1='십성의 무게를 보면 '+GN[o.top]+'이 가장 크게 자리 잡고 있다. 그래서 '+GST[o.top][0]+'. 그 반대편에는 '+GST[o.top][1]+'. 이것이 타고난 강점과 약점의 한 쌍이다.';
- const p2=(none.length?none.map(i=>GN[i]+'이 비어 있다. '+NONE[i]).join(' ')+' ':'빠진 기운 없이 고르게 갖춘 것이 복이다. ')+'반복되는 패턴을 하나 꼽으면 '+o.X[2]+'이다. 이 버릇은 힘든 때일수록 더 도드라진다. 그러니 '+o.X[3]+'부터 시작해 보는 것이 가장 수월한 처방이다.';
+ const p2=(none.length?none.map(i=>'겉으로 드러난 '+GN[i]+'이 비어 있다. '+NONE[i]).join(' ')+' ':'빠진 기운 없이 고르게 갖춘 것이 복이다. ')+'반복되는 패턴을 하나 꼽으면 '+o.X[2]+'이다. 이 버릇은 힘든 때일수록 더 도드라진다. 그러니 '+o.X[3]+'부터 시작해 보는 것이 가장 수월한 처방이다.';
  return [p1,p2]};
 
 B.luck=o=>{const r=o.r,Y=o.Y;const un=r.unfavorable.map(e=>ELN[e]).join(', ');
@@ -180,7 +180,7 @@ B.luck=o=>{const r=o.r,Y=o.Y;const un=r.unfavorable.map(e=>ELN[e]).join(', ');
  const p2='셋째는 먹거리와 물건이다. 먹거리로는 '+JL(Y.food)+' 챙기고, 물건으로는 '+JL(Y.item)+' 가까이 둔다. 행운의 방향은 '+Y.dir+'이고 숫자는 '+Y.num+'이다. 반대로 지나치면 부담이 되는 기운은 '+un+'이니, 이 기운의 색과 음식은 과하게 쓰지 않는다.';
  return [p1,p2]};
 B.love=o=>{const r=o.r,gc=o.gc;const star=o.g==='F'?gc[3]:gc[2];const sn=o.g==='F'?'관성':'재성';
- const p1='배우자 자리인 일지에는 '+JI(o.ten)+' 앉아 있다. '+SP[o.ten]+' '+(star===0?'인연을 뜻하는 '+sn+'이 비어 있어, 인연이 천천히 오고 오래 가는 결이다.':star===1?'인연을 뜻하는 '+sn+'이 하나 곱게 자리 잡아, 한 사람과 깊이 가는 결이다.':'인연을 뜻하는 '+sn+'이 '+star+'개나 있어, 끌리는 사람이 많고 고르기 어려운 때가 오는 결이다.');
+ const p1='배우자 자리인 일지에는 '+JI(o.ten)+' 앉아 있다. '+SP[o.ten]+' '+(star===0?'겉으로 드러난 '+sn+'이 비어 있어, 인연이 천천히 오고 오래 가는 결이다.':star===1?'인연을 뜻하는 '+sn+'이 하나 곱게 자리 잡아, 한 사람과 깊이 가는 결이다.':'인연을 뜻하는 '+sn+'이 '+star+'개나 있어, 끌리는 사람이 많고 고르기 어려운 때가 오는 결이다.');
  const b=o.best('love'),c=r.daeun[o.cur];
  const p2='지금은 '+o.dstr(c)+'에 있고, 관계 흐름은 100점 만점에 '+c.love+'점으로 '+c.label+'에 해당한다. 평생 가장 관계 운이 좋은 대운은 '+o.dstr(b)+'로, '+b.love+'점이다. '+(b===c?'지금이 바로 그 시기다.':b.startYear>2027?'아직 오지 않았으니 서두르지 않아도 된다.':'이미 지나온 시기이니 그때의 경험이 지금의 자산이다.');
  return [p1,p2]};
@@ -203,7 +203,7 @@ B.jobtype=o=>{const r=o.r,gc=o.gc;const sec=gc.map((v,i)=>[v,i]).sort((a,b)=>b[0
  const p1='사주에서 가장 큰 '+GN[o.top]+' 기운에 맞는 직군은 '+CAREER[o.top].join(', ')+'이다. 두 번째로 큰 '+GN[sec]+' 기운에 맞는 직군은 '+CAREER[sec].join(', ')+'이다. 이 두 갈래가 겹치는 지점에서 가장 오래 버틴다.';
  const p2='필요한 '+o.Y.name+' 기운을 채워 주는 업종으로는 '+JOB[r.yong]+' 쪽을 참고할 만하다. 업종 이름만으로 정하기보다 하는 일의 방식이 맞는지가 더 중요하다.';return [p1,p2]};
 B.org=o=>{const gc=o.gc;
- const p1='관성이 '+(gc[3]===0?'비어 있어':gc[3]+'개 있어')+', '+(gc[3]===0?'조직의 틀보다 내 방식으로 일할 때 힘이 난다.':gc[3]>=2?'조직 안에서 자리를 얻고 올라가는 힘이 있다.':'조직과 개인 사이에서 균형을 잡는다.')+' 식상은 '+gc[1]+'개로 '+(gc[1]>=2?'재주와 표현으로 풀 수 있는 힘이 크다.':gc[1]===0?'표현이 서툴러 말보다 결과로 보여 주는 편이 낫다.':'꾸준히 쌓는 힘이 강점이다.');
+ const p1='관성이 '+(gc[3]===0?'겉으로는 비어 있어':gc[3]+'개 있어')+', '+(gc[3]===0?'조직의 틀보다 내 방식으로 일할 때 힘이 난다.':gc[3]>=2?'조직 안에서 자리를 얻고 올라가는 힘이 있다.':'조직과 개인 사이에서 균형을 잡는다.')+' 식상은 '+gc[1]+'개로 '+(gc[1]>=2?'재주와 표현으로 풀 수 있는 힘이 크다.':gc[1]===0?'표현이 서툴러 말보다 결과로 보여 주는 편이 낫다.':'꾸준히 쌓는 힘이 강점이다.');
  const p2='비겁 '+gc[0]+'개, 재성 '+gc[2]+'개가 있다. '+(gc[0]>=2&&gc[2]<=1?'동료와 경쟁이 많은 판이니 독립해도 나만의 영역을 확실히 해 두어야 한다.':gc[2]>=2?'현실 감각이 좋아 사업이나 영업 쪽도 잘 맞는다.':'조직에서 실력을 쌓은 뒤 독립을 고민하는 순서가 안전하다.');return [p1,p2]};
 B.jobtime=o=>{const r=o.r,c=r.daeun[o.cur];const top=o.topM('work',3,true),low=o.topM('work',2,false);
  const p1='2027년의 일 운은 100점 만점에 '+o.ys.work+'점이다. 월별로 '+top.join(', ')+'이 일과 시험에 힘이 실리는 달이니 지원, 면접, 시험 일정은 이쪽에 맞춘다. '+low.join(', ')+'은 마찰이 생기기 쉬우니 큰 변화는 피한다.';
@@ -212,7 +212,7 @@ B.jobup=o=>{const r=o.r,nx=r.daeun[o.cur+1],c=r.daeun[o.cur];
  const p1='승진이나 자리의 변화는 대운이 바뀌는 때에 크게 일어난다. '+(nx?'다음 대운은 '+nx.startYear+'년에 시작되는 '+nx.gz+'('+nx.ko+')이고 일 점수는 '+nx.work+'점이다.':'이 대운이 마지막이다.')+' '+(nx&&nx.work>c.work?'지금보다 일 흐름이 오르는 방향이니 그때를 보고 준비한다.':'지금의 자리를 단단히 지키는 쪽이 유리하다.');
  const p2='자리를 얻는 데 가장 도움이 되는 사람은 '+PERSON[r.yong]+'이다. 이런 사람과 가까이 지내면 기회가 열린다. '+o.X[3]+'도 평판에 큰 도움이 된다.';return [p1,p2]};
 B.moneyway=o=>{const gc=o.gc;const w=gc[1]>=2?'재능과 표현으로 버는 길':gc[3]>=2?'조직과 직책으로 버는 길':gc[0]>=2?'내 힘과 동업으로 버는 길':gc[4]>=2?'지식과 자격으로 버는 길':'꾸준히 쌓아 가는 길';
- const p1='재물을 뜻하는 재성이 '+(gc[2]===0?'비어 있다. 돈을 쫓기보다 기술과 사람을 쌓으면 돈이 따라오는 구조이다.':gc[2]===1?'하나 있다. 꾸준히 모으면 쌓이는 길이다.':gc[2]+'개 있다. 돈이 드나드는 길이 넓은 대신 새는 구멍도 넓다.')+' 이 사주에서 돈이 들어오는 방식은 '+w+'이다.';
+ const p1='재물을 뜻하는 재성이 '+(gc[2]===0?'겉으로는 비어 있다. 돈을 쫓기보다 기술과 사람을 쌓으면 돈이 따라오는 구조이다.':gc[2]===1?'하나 있다. 꾸준히 모으면 쌓이는 길이다.':gc[2]+'개 있다. 돈이 드나드는 길이 넓은 대신 새는 구멍도 넓다.')+' 이 사주에서 돈이 들어오는 방식은 '+w+'이다.';
  const c=o.r.daeun[o.cur];const p2='지금은 '+o.dstr(c)+'에 있고 재물 점수는 100점 만점에 '+c.money+'점으로 '+c.label+'이다. '+ACTS[c.label]+'이니, 이 흐름에 맞게 움직인다.';return [p1,p2]};
 B.leak=o=>{const gc=o.gc;const a=[];if(gc[0]>=2)a.push('보증이나 빌려주기, 동업 같은 사람 사이의 돈');if(gc[1]>=2)a.push('기분 따라 쓰는 지출');if(gc[2]===0)a.push('돈 관리를 미루다 새는 소액');if(gc[4]>=2)a.push('배움과 구독에 쓰는 비용');if(gc[3]>=2)a.push('체면 때문에 쓰는 돈');if(!a.length)a.push('작은 충동 소비');
  const p1='돈이 새는 길은 '+a.join(', ')+'이다. '+o.X[2]+'이 돈에서도 나타나니 큰 결정 전에는 하루를 두고 생각한다.';
@@ -236,7 +236,7 @@ B.year=o=>{const r=o.r;const rel=(1-r.dmEl+5)%5,rel2=(2-r.dmEl+5)%5;const dz=ZH.
  const ch=(7+6)%12===dz?'올해의 지지 未가 일지 '+JZ(r.pillars[2][1])+' 정면으로 부딪히니, 집과 관계, 몸의 변화가 생기기 쉽다.':dz===6?'올해의 지지 未가 일지 午와 합을 이루니, 사람과 인연이 모이는 해다.':'올해의 지지 未는 일지 '+JZ(r.pillars[2][1])+' 직접 부딪히지 않으니, 큰 충돌 없이 흘러간다.';
  const p1='2027년은 정미년이다. 하늘의 기운 丁'+'은 '+GN[rel]+'으로, 땅의 기운 未는 '+GN[rel2]+'으로 들어온다. '+ch+' 올해의 종합 점수는 '+o.ys.total+'점으로 '+o.ys.label+'이다.';
  const top=o.topM('total',3,true),low=o.topM('total',2,false);
- const p2='월별로 보면 '+top.join(', ')+'이 가장 좋고, '+low.join(', ')+'은 조심하는 달이다. 해는 2월 4일 입춘에 바뀌니, 그 전까지는 지난해의 기운이 남아 있다. '+ACTS[o.ys.label]+'이니 이 흐름에 맞춰 계획을 세운다.';return [p1,p2]};
+ const p2='월별로 보면 '+top.join(', ')+'이 가장 좋고, '+low.join(', ')+'은 조심하는 달이다. 월별은 양력 달 기준이고, 해는 2월 4일 입춘에 바뀌니 1월에는 지난해의 기운이 남아 있다. '+ACTS[o.ys.label]+'이니 이 흐름에 맞춰 계획을 세운다.';return [p1,p2]};
 B.fork=o=>{const r=o.r;const p1='정리하면 이 사주는 '+o.X[0]+'이고, '+o.X[1]+'이 가장 큰 무기이다. 인생의 갈림길은 '+o.X[2]+'을 다스리느냐에 달려 있다.';
  const p2='당장 할 일은 세 가지가 있다. 하나, '+o.X[3]+'을 오늘 한 번 해 본다. 둘, '+o.Y.act+' 중 하나를 일주일 이어 간다. 셋, '+o.dstr(o.best('total'))+'를 기억해 두고 그 시기를 위해 준비한다. 풀이는 참고일 뿐이고, 길은 내가 닦는다.';return [p1,p2]};
 B.y4=o=>{const p1='올해 돈의 점수는 '+o.ys.money+'점, 일의 점수는 '+o.ys.work+'점이다. 돈은 '+o.topM('money',3,true).join(', ')+'에, 일은 '+o.topM('work',3,true).join(', ')+'에 힘이 실린다.';const p2='반대로 돈은 '+o.topM('money',2,false).join(', ')+'에, 일은 '+o.topM('work',2,false).join(', ')+'에 마찰이 생기기 쉽다. 큰 계약과 지출은 좋은 달에 맞추고 나쁜 달에는 점검만 한다.';return [p1,p2]};
@@ -252,7 +252,7 @@ const PL=['초년과 가문, 어린 시절의 환경','청년기와 직업, 사�
 const FN={money:'돈',work:'일',love:'관계',people:'사람'};
 const X={};
 X.pillars=o=>{const cs=o.r.cols;const t=[];const nm=['년주','월주','일주','시주'];cs.forEach((c,i)=>{if(c.hidden){t.push(nm[i]+'는 태어난 시각을 몰라 비워 두었다.');return}t.push(nm[i]+'는 '+JL(PL[i])+' 뜻한다. '+TS[c.gan.ten||'일간']+'과 '+TS[c.zhi.ten]+'이 만나고, '+(STM[c.zhi.stage]||'')+' 자리에 앉아 있다.')});return t.join(' ')};
-X.tens=o=>{const tc=o.r.tenCount;const l=Object.keys(tc).filter(k=>tc[k]>0).map(k=>k+' '+tc[k]+'개는 '+TENT[k]);const z=Object.keys(tc).filter(k=>tc[k]===0);return '십성을 하나씩 보면 '+l.join(' ')+' '+(z.length?z.join(', ')+'은 비어 있어 이 방면은 노력으로 채워 가야 한다.':'모든 십성이 갖춰져 있다.')};
+X.tens=o=>{const tc=o.r.tenCount;const l=Object.keys(tc).filter(k=>tc[k]>0).map(k=>k+' '+tc[k]+'개는 '+TENT[k]);const z=Object.keys(tc).filter(k=>tc[k]===0);return '십성을 하나씩 보면 '+l.join(' ')+' '+(z.length?JE(z.join(', '))+' 비어 있어 이 방면은 노력으로 채워 가야 한다.':'모든 십성이 갖춰져 있다.')};
 X.season=o=>{const r=o.r;const f=r.favorable.slice(1);const t=f.map(e=>ELN[e]+' 기운도 도움이 된다. '+ELI[e].color+' 계열과 '+ELI[e].act+' 같은 일이 보조 개운법이다.').join(' ');return '용신을 돕는 보조 기운이 있다. '+t};
 X.spouse=o=>{const c=o.r.cols[2];return '일지는 '+(STM[c.zhi.stage]||'')+' 자리에 앉아 있다. 그래서 가까운 사이에서도 이 기운의 결이 드러난다. 배우자 자리의 지장간에는 '+c.zhi.jj.map(j=>j.ko+'('+j.ten+')').join(', ')+'이 숨어 있어, 겉으로 보이는 모습 뒤에 이 마음들이 함께 있다.'};
 X.decades=o=>o.r.daeun.map(d=>d.startAge+'세부터 '+d.gz+' 대운은 '+d.label+'로 '+ACTS[d.label]+'이다. 돈 '+d.money+'점, 일 '+d.work+'점, 관계 '+d.love+'점으로 '+FN[['money','work','love','people'].reduce((b,k)=>d[k]>d[b]?k:b,'money')]+' 쪽이 가장 두드러진다.').join(' ');
@@ -262,7 +262,7 @@ X.mall=o=>o.months.map(x=>x.m+'월은 '+x.label+'로 종합 '+x.total+'점이다
 X.dwork=o=>o.r.daeun.map(d=>d.startAge+'세 '+d.gz+' '+d.work+'점').join(', ')+'이다. 일 점수가 높은 시기에 도전하고 낮은 시기에는 실력을 쌓는다.';
 X.dmoney=o=>o.r.daeun.map(d=>d.startAge+'세 '+d.gz+' '+d.money+'점').join(', ')+'이다. 재물 점수는 대운마다 크게 달라지니 높은 시기에 키우고 낮은 시기에 지킨다.';
 X.els=o=>o.pc.map((v,i)=>ELN[i]+' '+v+'%는 '+(v>=30?'넘치는 편이니 '+ELI[i].organ+' 쪽 과열을 살핀다.':v<=8?'모자란 편이니 '+ELI[i].organ+' 쪽을 보강한다.':'무난한 편이다.')).join(' ');
-const EXT={pattern:['tens'],type:['els'],lovestyle:['pillars'],lovelong:['spouse'],org:['tens'],leak:['dmoney'],bizvs:['dmoney'],invest:['els'],jobup:['dwork'],jobtype:['els'],me:['pillars'],str:['tens'],luck:['season'],love:['spouse'],lovetime:['mlove'],work:['tens'],jobtime:['mwork'],moneyway:['tens'],moneytime:['dmoney','mmoney'],body:['els'],daeun:['decades'],year:['mall'],y4:['mmoney','mwork'],y5:['mlove'],y6:['mall']};
+const EXT={pattern:['tens'],type:['els'],lovestyle:['pillars'],lovelong:['spouse'],org:['tens'],leak:['dmoney'],bizvs:['dmoney'],invest:['els'],jobup:['dwork'],jobtype:['els'],me:['pillars'],str:['tens'],luck:['season'],love:['spouse'],lovetime:['mlove'],work:['dwork'],jobtime:['mwork'],moneyway:['dmoney'],moneytime:['dmoney','mmoney'],body:['els'],daeun:['decades'],year:['mall'],y4:['mmoney','mwork'],y5:['mlove'],y6:['mall']};
 
 const PAGES={
 total:[['나란 사람','me'],['타고난 강점과 약점','str'],['개운법 세 가지','luck'],['인연의 결','love'],['돈의 크기','moneyway'],['일의 길','work'],['몸의 약점','body'],['귀인이 오는 때','noble'],['10년 대운의 흐름','daeun'],['올해 조심할 때','year'],['운명의 갈림길','fork']],
@@ -296,7 +296,7 @@ const CH=[
 {id:'love',name:'홍란선녀',field:'연애',desc:'인연의 때와 사람을 봅니다',quote:'"인연의 실이 어디로 닿는지 봐 드릴게요."',price:'9,900원',hi:'어서 오세요. 인연부터 천천히 볼게요.',bye:'더 깊은 이야기는 전체 풀이에서 들려 드릴게요.',items:['연애 스타일과 끌리는 사람','관계에서 반복되는 패턴','인연이 들어오는 시기','관계를 오래 가게 하는 개운법']},
 {id:'job',name:'등룡도령',field:'직업·시험',desc:'붙는 때와 오를 자리를 봅니다',quote:'"문은 열려 있습니다. 때를 맞추면 됩니다."',price:'9,900원',hi:'어서 오십시오. 때를 짚어 보겠습니다.',bye:'자리와 시기는 전체 풀이에서 짚어 드립니다.',items:['타고난 일하는 방식','어울리는 직군과 환경','이직, 시험, 승진에 좋은 시기','조직과 독립 중 맞는 길','개운법']},
 {id:'money',name:'대흥도사',field:'재물·사업',desc:'돈이 드는 길과 새는 길을 봅니다',quote:'"돈은 흐름이오. 길목을 알려 드리리다."',price:'9,900원',hi:'어서 오시오. 흐름을 짚어 보리다.',bye:'자세한 길목은 전체 풀이에서 알려 드리리다.',items:['타고난 돈 버는 방식','돈이 새는 패턴','재물 흐름이 좋은 시기','사업 vs 월급 적성','개운법']},
-{id:'year',name:'천괴할매',field:'신년·대운',desc:'2027년 열두 달을 짚어 줍니다',quote:'"올해는 이렇게 흘러간다. 미리 알아 두면 덜 놀라지."',price:'12,900원',hi:'왔구나. 올해 얘기부터 해 주마.',bye:'열두 달은 전체 풀이에서 짚어 주마.',items:['2027년 전체 흐름과 키워드','입춘 기준 열두 달 월별 흐름','돈, 일, 관계, 건강 포인트','좋은 달과 조심할 달','올해 잘 맞는 행동과 피할 행동']}];
+{id:'year',name:'천괴할매',field:'신년·대운',desc:'2027년 열두 달을 짚어 줍니다',quote:'"올해는 이렇게 흘러간다. 미리 알아 두면 덜 놀라지."',price:'12,900원',hi:'왔구나. 올해 얘기부터 해 주마.',bye:'열두 달은 전체 풀이에서 짚어 주마.',items:['2027년 전체 흐름과 키워드','2027년 열두 달 월별 흐름','돈, 일, 관계, 건강 포인트','좋은 달과 조심할 달','올해 잘 맞는 행동과 피할 행동']}];
 const SEAL={"health":"健","dream":"夢","baby":"胎","match":"合","reunion":"再","crush":"戀","date":"吉","name":"名","today":"日"};
 const PRE=[
 {id:'health',pre:true,name:'천강할매',field:'건강',desc:'몸과 마음의 기운을 살피는 풀이사',quote:'"몸이 먼저 말한다. 귀 기울여 봐라."',who:'몸과 마음의 기운을 살피는 풀이사입니다.',good:["타고난 체질과 약한 기운","컨디션이 흔들리는 때","몸을 돌보는 개운법"],ask:'건강과 컨디션이 걱정인 분'},
@@ -319,7 +319,7 @@ love:{who:'인연의 때와 사람의 결을 읽는 풀이사입니다.',good:['
 job:{who:'일과 시험, 자리를 얻는 때를 읽는 풀이사입니다.',good:['맞는 일과 환경','이직, 시험, 승진의 때','조직과 독립 중 맞는 길'],ask:'일과 진로가 막막한 분'},
 money:{who:'돈이 드나드는 길목을 읽는 풀이사입니다.',good:['돈 버는 방식','새는 구멍','재물이 트이는 때'],ask:'돈과 사업이 고민인 분'},
 year:{who:'한 해의 흐름을 달마다 짚는 풀이사입니다.',good:['올해의 전체 흐름','달별 좋고 나쁜 때','올해 맞는 행동'],ask:'올해 어떻게 보낼지 궁금한 분'}};
-const PRICES=[['벽사할매 전체 풀이','총운, 강약, 대운, 개운법','12,900원'],['천괴할매 2027 신년','입춘 기준 열두 달','12,900원'],['홍란선녀 연애 풀이','인연과 관계 패턴','9,900원'],['등룡도령 직업·시험 풀이','일과 시기','9,900원'],['대흥도사 재물·사업 풀이','돈의 길목','9,900원']];
+const PRICES=[['벽사할매 전체 풀이','총운, 강약, 대운, 개운법','12,900원'],['천괴할매 2027 신년','2027년 열두 달 월별 흐름','12,900원'],['홍란선녀 연애 풀이','인연과 관계 패턴','9,900원'],['등룡도령 직업·시험 풀이','일과 시기','9,900원'],['대흥도사 재물·사업 풀이','돈의 길목','9,900원']];
 const FAQ=[['무료로 어디까지 볼 수 있나요?','사주 여덟 글자, 기본 풀이, 풀이사의 분야별 한마디, 계산 근거까지 무료입니다. 전체 풀이는 유료입니다.'],['태어난 시각을 몰라도 되나요?','네. 연, 월, 일 세 기둥으로 볼 수 있고 시주는 비워 둡니다.'],['풀이사는 실제 사람인가요?','아니요. 풀이사는 가상의 캐릭터이고 풀이는 AI가 작성합니다. 사주 계산은 정해진 방식으로 하고, 문장은 풀이사 말투로 풀어 드립니다.'],['입력한 정보는 어떻게 되나요?','이 시안에서는 서버로 보내지 않고 기기에서만 계산합니다. 정식 오픈 때의 보관 방식은 개인정보 처리방침에 적습니다.'],['풀이 결과를 믿어도 되나요?','참고와 재미를 위한 풀이입니다. 의료, 법률, 투자 같은 중요한 결정은 다른 근거와 함께 판단해 주세요.'],['환불은 되나요?','오픈 전에 기준을 정리해 안내합니다. 지금은 결제가 열려 있지 않습니다.']];
 function home(){
 const m=CH[0];
@@ -349,7 +349,7 @@ return `<div class="wrap"><a class="back" href="#/">← 풀이사 목록</a></di
 ${c.pre?`<div class="paper" style="text-align:center"><h3 class="serif">곧 문을 엽니다</h3><p style="font-size:14px;color:#6b6b70;margin:8px 0 16px">${c.name}은(는) 차례로 문을 엽니다.<br>먼저 문을 여는 풀이사를 만나 보세요.</p><a class="btn" href="#/c/total">벽사할매 만나기</a></div>`:`<div class="paper"><h3 class="serif">${c.name}에게 사주 보기</h3><p style="margin:2px 0 6px;font-size:13px;color:#7a6d57">입력하신 정보는 이 화면에서 계산에만 쓰이고 서버로 보내지 않습니다.</p>
 <form id="f" autocomplete="off">
 <label>달력</label><div class="seg"><label><input type="radio" name="cal" value="solar" checked><span>양력</span></label><label><input type="radio" name="cal" value="lunar"><span>음력</span></label><label><input type="radio" name="cal" value="leap"><span>음력 윤달</span></label></div>
-<label for="date">생년월일</label><input id="date" type="date" min="1900-01-01" max="2026-12-31" value="1990-05-15" required>
+<label for="date">생년월일</label><input id="date" type="date" min="1900-01-01" max="2026-12-14" value="1990-05-15" required>
 <div class="row"><div><label for="time">태어난 시각</label><input id="time" type="time" value="14:30"></div><div><label for="place">태어난 곳</label><select id="place">${places.map(x=>`<option${x==='서울'?' selected':''}>${x}</option>`).join('')}</select></div></div>
 <div class="chk"><input type="checkbox" id="tu"><label for="tu" style="margin:0;font-size:14px;color:inherit">태어난 시각을 몰라요</label></div>
 <label>성별</label><div class="seg"><label><input type="radio" name="g" value="F" checked><span>여성</span></label><label><input type="radio" name="g" value="M"><span>남성</span></label></div>
@@ -365,13 +365,13 @@ if(c.id==='job'){const a=gc[3],b=gc[1];
  const t=a>=2?'직장과 조직 운이 강한 사주입니다. 자리를 얻고 올라가는 힘이 있습니다.':a===0?'조직의 틀보다 내 방식으로 일할 때 힘이 나는 사주입니다.':'조직과 개인 사이에서 균형을 잡는 사주입니다.';
  return [t,b>=2?'표현과 재주가 많아 전문 분야로 풀기 좋습니다.':'꾸준히 쌓는 힘이 강점입니다. 시기만 맞추면 됩니다.']}
 if(c.id==='money'){const n=gc[2];
- const t=n===0?'재물의 별이 비어 있소. 돈을 쫓기보다 기술과 사람을 쌓으면 돈이 따라오는 구조요.':n===1?'재물의 별이 하나 있소. 꾸준히 모으면 쌓이는 길이오.':'재물의 별이 여럿이오. 돈이 드나드는 길이 넓은 대신, 새는 구멍도 넓소.';
+ const t=n===0?'재물의 별이 겉으로는 비어 있소. 돈을 쫓기보다 기술과 사람을 쌓으면 돈이 따라오는 구조요.':n===1?'재물의 별이 하나 있소. 꾸준히 모으면 쌓이는 길이오.':'재물의 별이 여럿이오. 돈이 드나드는 길이 넓은 대신, 새는 구멍도 넓소.';
  return [t,'돈이 들어오는 때와 새는 때는 전체 풀이에서 짚어 드리리다.']}
 if(c.id==='year'){const rel=(1-dmEl+5)%5;
  const t=['올해는 나와 같은 기운이 들어온다. 경쟁자도 동료도 늘고, 내 고집이 커지는 해지.','올해는 내가 내놓는 기운이 센 해다. 말, 글, 재주가 밖으로 나가는 해지.','올해는 돈과 현실의 기운이 들어오는 해다. 움직인 만큼 손에 잡히지.','올해는 책임과 시험의 기운이 오는 해다. 힘들어도 자리가 만들어지는 해지.','올해는 배우고 도움받는 기운이 오는 해다. 쉬면서 채우면 좋지.'][rel];
  return [t,'2027년은 정미년(丁未年)이고, 해는 2월 4일 입춘에 바뀐다.']}
 const el=r.elPct;const mx=el.indexOf(Math.max(...el)),mn=el.indexOf(Math.min(...el));const none=gc.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
-return [`네 사주에서 가장 센 기운은 ${ELN[mx]}이다. 가장 약한 기운은 ${ELN[mn]}${ELN[mn]==='토'||ELN[mn]==='수'||ELN[mn]==='화'?'다':'이다'}.`,none.length?`${GRP[none[0]]}이 비어 있다. 이게 네 인생의 숙제다.`:'빠진 기운 없이 고르게 갖췄다. 그게 네 복이다.']}
+return [`네 사주에서 가장 센 기운은 ${ELN[mx]}이다. 가장 약한 기운은 ${ELN[mn]}${ELN[mn]==='토'||ELN[mn]==='수'||ELN[mn]==='화'?'다':'이다'}.`,none.length?`겉으로 드러난 ${GRP[none[0]]}이 비어 있다. 이게 네 인생의 숙제다.`:'빠진 기운 없이 고르게 갖췄다. 그게 네 복이다.']}
 
 function proof(r,tu){const corr=r.correction;
 return `<div class="blk proof"><h4>이렇게 계산했어요</h4><dl><dt>태어난 곳</dt><dd>${r.place}</dd><dt>입력 시각</dt><dd>${tu?'모름':pad(r.input.hh)+':'+pad(r.input.mi)}</dd><dt>출생지 기준 시각</dt><dd>${tu?'-':r.solarClock+' ('+(corr>0?'+':'')+corr+'분 보정)'}</dd><dt>균시차</dt><dd>${r.eot>0?'+':''}${r.eot}분</dd><dt>양력 환산일</dt><dd>${r.solarStr}</dd></dl></div>`}
@@ -409,7 +409,7 @@ function yearNote(c,r){const v=VOICE[c.id]||'a',E=END[v];const gz=r.pillars[2][1
 function daeunNote(c,r){const v=VOICE[c.id]||'a';const cur=r.daeun.find(x=>x.startYear<=2027&&2027<=x.endYear);const f=r.daeun[0];const t={a:'에 들어오고',b:'에 시작되며',c:'에 열리고',d:'에 열리고'}[v];const z={a:'대운 안에 있다.',b:'대운 안에 있습니다.',c:'대운 안에 있어요.',d:'대운 안에 있소.'}[v];return '첫 대운은 '+f.startAge+'세'+t+', 올해는 '+(cur?cur.gz+'('+cur.ko+') ':'첫 대운 이전의 ')+z}
 const ORG=['간·담, 근육','심장, 혈관','위장, 소화기','폐, 호흡기','신장, 방광'];
 function hook(c,r){const e=EN[VOICE[c.id]||'a'],gc=r.groupCount,ten=r.cols[2].zhi.ten,mn=r.elPct.indexOf(Math.min(...r.elPct));
-const m={'인연의 결':'일지, 곧 배우자 자리에 '+J(ten,'이','가')+' '+e.st+'.','돈의 크기':(gc[2]===0?'재물을 뜻하는 재성이 비어 '+e.ex+'.':'재물을 뜻하는 재성이 '+gc[2]+'개 '+e.ex+'.'),'일의 길':(gc[3]===0?'직장을 뜻하는 관성이 비어 '+e.ex+'.':'직장을 뜻하는 관성이 '+gc[3]+'개 '+e.ex+'.'),'몸의 약점':'가장 약한 기운은 '+ELN[mn]+'이니 '+ORG[mn]+' 쪽을 살펴야 '+(VOICE[c.id]==='b'?'합니다':VOICE[c.id]==='c'?'해요':VOICE[c.id]==='d'?'하오':'한다')+'.','반복되는 관계 패턴':'일지에 '+J(ten,'이','가')+' '+e.st+'.','조직과 독립':'관성이 '+gc[3]+'개, 식상이 '+gc[1]+'개 '+e.ex+'.','사업과 월급':'비겁이 '+gc[0]+'개, 재성이 '+gc[2]+'개 '+e.ex+'.','10년 대운의 흐름':daeunNote(c,r),'올해 조심할 때':yearNote(c,r),'돈과 일':'재성 '+gc[2]+'개, 관성 '+gc[3]+'개가 '+e.ex+'.'};
+const m={'인연의 결':'일지, 곧 배우자 자리에 '+J(ten,'이','가')+' '+e.st+'.','돈의 크기':(gc[2]===0?'재물을 뜻하는 재성이 겉으로는 비어 '+e.ex+'.':'재물을 뜻하는 재성이 '+gc[2]+'개 '+e.ex+'.'),'일의 길':(gc[3]===0?'직장을 뜻하는 관성이 겉으로는 비어 '+e.ex+'.':'직장을 뜻하는 관성이 '+gc[3]+'개 '+e.ex+'.'),'몸의 약점':'가장 약한 기운은 '+ELN[mn]+'이니 '+ORG[mn]+' 쪽을 살펴야 '+(VOICE[c.id]==='b'?'합니다':VOICE[c.id]==='c'?'해요':VOICE[c.id]==='d'?'하오':'한다')+'.','반복되는 관계 패턴':'일지에 '+J(ten,'이','가')+' '+e.st+'.','조직과 독립':'관성이 '+gc[3]+'개, 식상이 '+gc[1]+'개 '+e.ex+'.','사업과 월급':'비겁이 '+gc[0]+'개, 재성이 '+gc[2]+'개 '+e.ex+'.','10년 대운의 흐름':daeunNote(c,r),'올해 조심할 때':yearNote(c,r),'돈과 일':'재성 '+gc[2]+'개, 관성 '+gc[3]+'개가 '+e.ex+'.'};
 return m;}
 
 const PAY={provider:'portone',storeId:'',channelKey:'',live:false};
@@ -446,7 +446,7 @@ const cta=paid?'<div class="rdbuy done"><div><span>전체 풀이를 열었습니
 $('#result').innerHTML='<div class="rd">'+
 '<div class="rdh"><div class="av"><img src="'+c.id+'.jpg" alt=""></div><div><span>'+c.name+'</span><b>'+r.cols[2].gz+' 일주 · '+dm.img+'</b></div></div>'+
 '<div class="rdp">'+cols.map(x=>x.hidden?'<div><b>?</b><small>'+x.label+'</small></div>':'<div class="'+(x.label==='일주'?'me':'')+'"><b><span class="g'+x.gan.el+'">'+x.gan.ch+'</span><span class="g'+x.zhi.el+'">'+x.zhi.ch+'</span></b><small>'+x.label+'</small></div>').join('')+'</div>'+
-'<div class="rdel">'+r.elPct.map((v,i)=>'<div><span class="g'+i+'">'+ELN[i]+'</span><i><u class="b'+i+'" style="width:'+v+'%"></u></i><em>'+v+'%</em></div>').join('')+'</div>'+
+(r.altHour&&!tu?'<p class="altn" style="margin:12px 0 0;padding:11px 13px;border:1px solid #3a3a3f;border-radius:10px;font-size:12.5px;line-height:1.7;color:#a8a8ae">참고 · 대부분의 만세력 앱은 한국 표준시에서 30분만 빼서 시를 정합니다. 그 방식으로 보면 시주가 <b style="color:#e8e0cc">'+Saju.ko(r.altHour.time)+'</b>'+(r.altHour.day!==r.pillars[2]?', 일주가 <b style="color:#e8e0cc">'+Saju.ko(r.altHour.day)+'</b>':'')+'으로 나올 수 있습니다. 이 풀이는 태어난 곳의 실제 태양 시각('+r.solarClock+')으로 계산했습니다.</p>':'')+'<div class="rdel">'+r.elPct.map((v,i)=>'<div><span class="g'+i+'">'+ELN[i]+'</span><i><u class="b'+i+'" style="width:'+v+'%"></u></i><em>'+v+'%</em></div>').join('')+'</div>'+
 chap+cta+
 '<details class="rdd"><summary>명식 계산 기준</summary><dl><dt>태어난 곳</dt><dd>'+r.place+'</dd><dt>출생지 기준 시각</dt><dd>'+(tu?'-':r.solarClock+' ('+(r.correction>0?'+':'')+r.correction+'분 보정)')+'</dd><dt>양력 환산일</dt><dd>'+r.solarStr+'</dd></dl></details>'+
 '<h4 class="serif" style="margin:26px 0 0;color:#fff">다른 풀이사에게도 물어보세요</h4><div class="more">'+others.map(o=>'<a href="#/c/'+o.id+'"><img src="'+o.id+'.jpg" alt=""><div><b>'+o.name+'</b><span>'+o.field+'</span></div></a>').join('')+'</div></div>';
