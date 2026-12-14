@@ -67,7 +67,7 @@
       const KLC = global.KoreanLunarCalendar;
       if (KLC) {
         const kc = new KLC();
-        if (!kc.setLunarDate(y, m, d, input.cal === 'leap')) throw new Error('없는 음력 날짜');
+        if (!kc.setLunarDate(y, m, d, input.cal === 'leap')) throw new Error(input.cal === 'leap' ? '그 해 그 달에는 윤달이 없어요. 평달(음력)로 바꿔 보세요.' : '없는 음력 날짜예요. 날짜를 다시 확인해 주세요.');
         const s = kc.getSolarCalendar(); y = s.year; m = s.month; d = s.day;
       } else {
         const s = L.Lunar.fromYmdHms(y, input.cal === 'leap' ? -m : m, d, hh, mi, 0).getSolar();
