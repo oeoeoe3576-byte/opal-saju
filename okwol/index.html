@@ -110,9 +110,10 @@ h1 small,.card .nm b small{font-family:'Noto Serif KR',serif!important;letter-sp
 .pay .ord{border:1px solid #2a2a2e;margin-bottom:14px}.pay .ord div{display:flex;justify-content:space-between;padding:12px 14px;font-size:14px;color:#8d8d93}.pay .ord div+div{border-top:1px solid #2a2a2e}.pay .ord b{color:#fff;font-family:'Noto Serif KR',serif}
 .pay .fl{display:block;margin:12px 0;font-size:13px;color:#a3a3a8}.pay .fl input[type=email]{display:block;width:100%;margin-top:6px;background:#0c0c0d;border:1px solid #2a2a2e;color:#fff;padding:12px;font-size:15px}.pay .opt{display:flex;gap:8px;margin-top:6px}.pay .opt label{flex:1}.pay .opt span{display:block;text-align:center;border:1px solid #2a2a2e;padding:11px 0;color:#8d8d93}.pay .opt input{display:none}.pay .opt input:checked+span{border-color:#c9b88c;color:#fff}
 .pay .chk{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#a3a3a8;line-height:1.6;margin:8px 0}.pay .chk a{color:#c9b88c}.pay .err{color:#e07a64;font-size:13px;margin-top:8px}
-footer a{color:#a3a3a8}</style></head>
+footer a{color:#a3a3a8}</style><style>.chb p.mask{color:#8d8d93;filter:blur(4px);user-select:none;pointer-events:none}.wh{margin:6px 0 0;padding:0;list-style:none}.wh li{font-size:13.5px;color:#a3a3a8;padding:5px 0 5px 16px;position:relative;line-height:1.6}.wh li:before{content:'';position:absolute;left:0;top:13px;width:6px;height:1px;background:#c9b88c}
+.gate{margin:10px 0 6px;border:1px solid #c9b88c;background:#141416;padding:26px 20px;text-align:center}.gate small{display:block;letter-spacing:.25em;font-size:11px;color:#c9b88c;margin-bottom:10px}.gate h3{margin:0 0 12px;color:#fff;font-size:21px;line-height:1.5;font-weight:600}.gate p{color:#a3a3a8;font-size:14px;line-height:1.8;margin:0 0 12px}.gate ul{list-style:none;padding:0;margin:0 0 18px;text-align:left}.gate li{color:#d6d6da;font-size:14px;padding:7px 0;border-top:1px solid #26262a}.gate li:first-child{border-top:0}</style></head>
 <body>
-<div class="draft">14차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
+<div class="draft">15차 시안입니다. 풀이사 이름, 가격, 문구는 바뀝니다. 풀이사는 가상의 캐릭터입니다.</div>
 <header class="top"><div class="wrap"><a class="logo" href="#/">迎月閣 <span style="font-size:14px;font-family:Pretendard Variable,sans-serif;letter-spacing:0;font-weight:500;color:#b9b9be">영월각</span><i>印</i></a><nav><a href="#/staff">풀이사</a><a href="#/how">이용 안내</a></nav></div></header>
 <div id="app"></div>
 <footer><div class="wrap"><div class="serif" style="color:#fff;letter-spacing:.4em;margin-bottom:12px">迎 月 閣</div><div class="d">풀이사는 가상의 캐릭터이며, 풀이는 AI가 작성합니다.<br>참고와 재미를 위한 것이며 의료, 법률, 투자 판단을 대신하지 않습니다.</div>상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터는 등록 후 표시합니다.<br><a href="#/terms">이용약관</a> · <a href="#/privacy">개인정보처리방침</a> · <a href="#/refund">환불 안내</a></div></footer>
@@ -269,7 +270,7 @@ love:[['연애 스타일','lovestyle'],['끌리는 사람과 피해야 할 사�
 job:[['일하는 방식','work'],['어울리는 직군','jobtype'],['개운법','luck'],['조직과 독립','org'],['이직과 시험의 때','jobtime'],['승진과 자리의 때','jobup']],
 money:[['돈 버는 방식','moneyway'],['돈이 새는 길','leak'],['개운법','luck'],['사업과 월급','bizvs'],['재물이 트이는 때','moneytime'],['투자 주의할 영역','invest']],
 year:[['올해의 키워드','year'],['좋은 달과 조심할 달','ym'],['개운법','luck'],['돈과 일','y4'],['관계와 건강','y5'],['열두 달 월별 흐름','y6']]};
-globalThis.REPORT=function(c,r,g){const o=mk(r,g);const v=VO[c.id]||'a';return PAGES[c.id].map(x=>{let ps;try{ps=B[x[1]](o).slice();(EXT[x[1]]||[]).forEach(k=>{try{ps.push(X[k](o))}catch(e){}})}catch(e){ps=['(풀이를 불러오는 중 문제가 생겼어요.)','']}return {t:x[0],p:ps.map(s=>cv(s,v))}})};
+globalThis.REPORT=function(c,r,g){const o=mk(r,g);const v=VO[c.id]||'a';return PAGES[c.id].map(x=>{let ps;try{ps=B[x[1]](o).slice();(EXT[x[1]]||[]).forEach(k=>{try{ps.push(X[k](o))}catch(e){}})}catch(e){ps=['(풀이를 불러오는 중 문제가 생겼어요.)','']}return {t:x[0],k:x[1],p:ps.map(s=>cv(s,v))}})};
 globalThis.__cv=cv;
 })();
 </script>
@@ -420,23 +421,25 @@ const paidList=()=>{try{return JSON.parse(localStorage.getItem('ow_paid')||'[]')
 const isPaid=k=>paidList().includes(k);
 const markPaid=k=>{const l=paidList();if(!l.includes(k)){l.push(k);localStorage.setItem('ow_paid',JSON.stringify(l))}};
 function firstSent(t){const m=t.match(/^.*?[.!?](\s|$)/);return m?m[0].trim():t}
+function gate(rep,c){
+const n=rep.length,tot=Math.round(rep.reduce((s,x)=>s+x.p.join('').length,0)/100)*100;
+return '<div class="gate"><small>여기까지가 무료 풀이입니다</small><h3 class="serif">아래 '+(n-3)+'개 장은<br>전체 풀이에서 읽습니다</h3><p>무료로는 타고난 성향까지만 보셨습니다. 전체 풀이에서는 시기와 점수, 구체적인 행동까지 풀어 드립니다.</p><ul><li>대운과 2027년 월별 점수</li><li>좋은 때와 조심할 때를 짚은 날짜</li><li>오늘부터 할 개운법과 피할 것</li><li>총 '+tot.toLocaleString()+'자 분량, 다시 열어 볼 수 있음</li></ul><button class="btn" id="buy2">전체 풀이 보기 · '+c.price+'</button></div>'}
 function show(c,r,tu,g,vkey){
 const cols=[...r.cols].reverse();const dm=Saju.DM[r.dm];
 const rep=REPORT(c,r,g);const key=pkey(c,vkey||'');const paid=isPaid(key);
 LAST={c,r,tu,g,key};
 const num=['壹','貳','參','肆','伍','陸','柒','捌','玖','拾','拾壹','拾貳'];
 const FREE=3;
+const WH={"me":["태어난 달이 만드는 격과 타고난 틀","가장 센 십성이 만드는 성격의 색깔","네 기둥으로 읽는 초년·청년·말년"],"str":["가장 큰 십성의 강점과 그림자","비어 있는 기운이 만드는 숙제","반복되는 패턴을 끊는 방법"],"luck":["나에게 필요한 기운과 색·방향·숫자","보조 개운법과 피해야 할 기운","오늘부터 할 수 있는 행동"],"love":["배우자 자리가 말하는 인연의 모양","관계 운이 가장 좋은 대운","지금 내 관계 점수"],"lovestyle":["연애에서 드러나는 나의 모습","사랑이 깊어질 때 나오는 버릇","연애 기둥 네 개의 의미"],"type":["곁에 둘수록 좋은 사람의 유형","쉽게 지치는 사람의 유형","기운이 강한 사람과의 궁합"],"pattern":["관계에서 되풀이되는 모양","패턴을 깨는 열쇠","십성으로 보는 관계의 버릇"],"lovetime":["2027년 월별 관계 점수","좋은 달과 감정이 엇갈리는 달","다음 대운의 관계 흐름"],"lovelong":["오래 가는 사랑의 세 가지 조건","배우자 자리 속에 숨은 마음","가꾸는 방법"],"moneyway":["돈이 들어오는 방식","지금 대운의 재물 점수","십성으로 본 재물 그릇"],"leak":["돈이 새는 길","대운별 재물 점수 전체","막는 방법"],"bizvs":["사업과 월급 중 맞는 길","어울리는 업종","대운별 재물 점수"],"moneytime":["재물이 가장 좋은 대운","2027년 월별 재물 점수","지출을 조심할 달"],"invest":["조심할 투자 영역","오행 균형과 몸·돈의 관계","안전하게 움직이는 원칙"],"work":["일하는 방식과 격","십성으로 보는 직업 기질","일에서 조심할 버릇"],"jobtype":["어울리는 직군 두 갈래","용신이 이끄는 업종","오행 비율과 일의 방식"],"org":["조직형인지 독립형인지","십성 개수가 말하는 일의 구조","독립 전에 쌓을 것"],"jobtime":["2027년 월별 일 점수","지원·시험을 맞출 달","평생 일 운이 가장 좋은 대운"],"jobup":["승진과 자리가 바뀌는 때","대운별 일 점수 전체","도움이 되는 사람"],"body":["약한 기운과 살필 부위","넘치는 기운과 부담 부위","오행별 몸 관리 요령"],"noble":["사주에 있는 신살과 귀인","사람 복이 들어오는 대운","귀인을 만나는 방법"],"daeun":["지금 대운과 다음 대운","10년 단위 전체 흐름","대운별 돈·일·관계 점수"],"year":["2027년 정미년의 기운","일지와의 충합","월별 종합 점수"],"ym":["가장 좋은 세 달","조심할 두 달","달마다 돈·일·관계 점수"],"y4":["올해 돈과 일의 점수","좋은 달과 마찰이 생기는 달","계약과 지출 시기"],"y5":["관계와 사람 운","월별 관계 점수","컨디션과 몸 관리"],"y6":["열두 달 종합 점수표","달별 한 줄 풀이","쉬어 갈 달과 움직일 달"],"fork":["지금 가장 중요한 선택","당장 할 세 가지 행동","가장 좋은 시기를 맞이하는 법"]};
+const FREEN=3;
 const chap=rep.map((x,i)=>{
- let inner='';
- if(paid||i<FREE){
-  inner=(i===0?'<p class="big">'+c.hi+'</p>':'')+'<p>'+x.p[0]+'</p>';
-  inner+=paid?x.p.slice(1).map(t=>'<p>'+t+'</p>').join(''):'<p class="fade">'+x.p[1].slice(0,90)+'</p>';
- }else{
-  const f=firstSent(x.p[0]);const rest=(x.p[0].slice(f.length)+' '+x.p[1]).trim();
-  inner='<p>'+f+' <span class="fade">'+rest.slice(0,110)+'</span></p>';
- }
- const tag=paid?'<em>열람</em>':(i<FREE?'<em>무료</em>':'<em class="lk">전체 풀이</em>');
- return '<section class="ch '+(paid||i<FREE?'free':'lockd')+'"><div class="chh"><i>'+num[i]+'</i><b>'+x.t+'</b>'+tag+'</div><div class="chb">'+inner+'</div></section>'}).join('');
+ const num0=num[i];
+ if(paid){return '<section class="ch free"><div class="chh"><i>'+num0+'</i><b>'+x.t+'</b><em>열람</em></div><div class="chb">'+(i===0?'<p class="big">'+c.hi+'</p>':'')+x.p.map(t=>'<p>'+t+'</p>').join('')+'</div></section>'}
+ if(i<2){return '<section class="ch free"><div class="chh"><i>'+num0+'</i><b>'+x.t+'</b><em>무료</em></div><div class="chb">'+(i===0?'<p class="big">'+c.hi+'</p>':'')+x.p.slice(0,2).map(t=>'<p>'+t+'</p>').join('')+'</div></section>'}
+ if(i===2){return '<section class="ch free"><div class="chh"><i>'+num0+'</i><b>'+x.t+'</b><em>무료</em></div><div class="chb"><p>'+x.p[0]+'</p></div></section>'+gate(rep,c)}
+ const s=x.p[0].split(/(?<=[.!?])\s+/);const first=s[0],second=s[1]||'';
+ const wl=(WH[x.k]||[]).map(w=>'<li>'+w+'</li>').join('');
+ return '<section class="ch lockd"><div class="chh"><i>'+num0+'</i><b>'+x.t+'</b><em class="lk">🔒 전체 풀이</em></div><div class="chb"><p>'+first+'</p>'+(second?'<p class="mask">'+second+'</p>':'')+'<ul class="wh">'+wl+'</ul></div></section>'}).join('');
 const others=CH.filter(x=>x.id!==c.id).slice(0,4);
 const cta=paid?'<div class="rdbuy done"><div><span>전체 풀이를 열었습니다</span><small>이 기기에서 다시 볼 수 있어요</small></div></div>':
  '<div class="rdbuy"><div><span>'+c.name+' 전체 풀이</span><small>'+rep.length+'개 장 · 약 '+(Math.round(rep.reduce((s,x)=>s+x.p.join('').length,0)/100)*100).toLocaleString()+'자</small></div><b>'+c.price+'</b></div><button class="btn" id="buy">전체 풀이 보기 · '+c.price+'</button><p class="payn">카드와 간편결제 · 결제 후 바로 열립니다</p>';
@@ -447,7 +450,7 @@ $('#result').innerHTML='<div class="rd">'+
 chap+cta+
 '<details class="rdd"><summary>명식 계산 기준</summary><dl><dt>태어난 곳</dt><dd>'+r.place+'</dd><dt>출생지 기준 시각</dt><dd>'+(tu?'-':r.solarClock+' ('+(r.correction>0?'+':'')+r.correction+'분 보정)')+'</dd><dt>양력 환산일</dt><dd>'+r.solarStr+'</dd></dl></details>'+
 '<h4 class="serif" style="margin:26px 0 0;color:#fff">다른 풀이사에게도 물어보세요</h4><div class="more">'+others.map(o=>'<a href="#/c/'+o.id+'"><img src="'+o.id+'.jpg" alt=""><div><b>'+o.name+'</b><span>'+o.field+'</span></div></a>').join('')+'</div></div>';
-const bb=$('#buy');if(bb)bb.addEventListener('click',openPay);
+document.querySelectorAll('#buy,#buy2').forEach(b=>b.addEventListener('click',openPay));
 $('#result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function openPay(){
